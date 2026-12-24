@@ -33,7 +33,12 @@ export function Dialog({ title, note, onClose, footer, children }: Props) {
       className="modal modal-bottom transition-none sm:modal-middle"
       aria-label={title}
       onCancel={(e) => { e.preventDefault(); onClose() }}
-      onMouseDown={(e) => e.target === ref.current && onClose()}
+      onMouseDown={(e) => {
+        if (e.target !== ref.current) return
+        // Otherwise the press moves focus to the page, after it was handed back to the opener.
+        e.preventDefault()
+        onClose()
+      }}
     >
       <div className="modal-box flex max-h-[calc(100dvh-3rem)] flex-col overflow-hidden border border-neutral bg-base-200 p-0 shadow-none transition-none sm:max-w-2xl">
         <div className="flex items-start justify-between gap-4 border-b border-base-300 px-4 py-4 sm:px-8 sm:py-5">
