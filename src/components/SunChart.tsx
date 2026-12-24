@@ -109,9 +109,9 @@ export function SunChart({ city, jdn, times, now, format }: Props) {
           <rect y={horizon} width={width} height={HEIGHT - horizon} fill="#0b1030" opacity={0.28} />
           <line x1={0} x2={width} y1={horizon} y2={horizon} stroke="#fff" strokeOpacity={0.55} />
           {width > 520 && <text className="fill-white text-xs" x={8} y={horizon - 6}>Horizon</text>}
-          {day.hours.filter(({ h }) => width > 520 || h % 6 === 0).map(({ h, at }) => (
-            <text key={h} className="fill-white text-xs" x={x(at)} y={HEIGHT - 8} textAnchor="middle">
-              {formatTime(at, city.zone, false)}
+          {day.hours.filter(({ h }) => width > 520 || h % 6 === 0).map(({ h, at: ms }) => (
+            <text key={h} className="fill-white text-xs" x={x(ms)} y={HEIGHT - 8} textAnchor="middle">
+              {formatTime(ms, city.zone, false)}
             </text>
           ))}
           <path d={line} fill="none" stroke="#fff" strokeWidth={2} strokeOpacity={0.85} />

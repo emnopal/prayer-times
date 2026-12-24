@@ -46,6 +46,8 @@ function CityList({ current, onPick, onNoMatch }: { current: City; onPick: (c: C
 
   useEffect(() => {
     list.current?.children[index]?.scrollIntoView({ block: 'nearest' })
+    // New results can leave the index as it was but still need the list scrolled back.
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies
   }, [index, results])
 
   return (
@@ -72,6 +74,8 @@ function CityList({ current, onPick, onNoMatch }: { current: City; onPick: (c: C
       {results.length > 0 && <h3 className="mt-6 mb-2">{term.trim() ? 'Matching cities' : `Cities in ${current.country}`}</h3>}
       <ul id="city-results" className="-mx-3 h-[min(22rem,42dvh)] overflow-y-auto empty:hidden" role="listbox" aria-label="Cities" ref={list}>
         {results.map((c, i) => (
+          // The search field handles the keys for this list.
+          // oxlint-disable-next-line jsx-a11y/click-events-have-key-events
           <li
             key={c.id}
             id={`city-${c.id}`}

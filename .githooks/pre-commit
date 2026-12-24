@@ -1,0 +1,28 @@
+#!/bin/sh
+# Turned on by the "prepare" script in package.json. To skip it once: git commit --no-verify
+
+# Conflict markers and stray whitespace in the staged changes.
+git diff --cached --check || exit 1
+
+# Text and GitHub settings can't break the app.
+git diff --cached --name-only | grep -qvE '\.md$|^\.github/' || exit 0
+
+if ! command -v bun >/dev/null 2>&1; then
+  echo 'pre-commit: Bun was not found. Install it from https://bun.sh' >&2
+  exit 1
+fi
+
+stop() {
+  echo 'pre-commit: the checks failed, so nothing was committed.' >&2
+  exit 1
+}
+
+# Lint is almost instant, so it goes first.
+bun run lint || stop
+
+# The build does the type check too.
+bun run build &
+build=$!
+bun test
+tests=$?
+wait "$build" && [ "$tests" -eq 0 ] || stop

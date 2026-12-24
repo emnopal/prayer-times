@@ -133,6 +133,8 @@ export function CalendarSection({ city, calc, hijri, hour12, atMaghrib, seasons 
             <div className="grid grid-cols-7 gap-0.5 pb-1 text-sm text-muted max-[359px]:gap-0 sm:gap-1" aria-hidden="true">
               {WEEKDAYS.map((w) => <span key={w} className="pl-1.5 sm:pl-2">{w.slice(0, 3)}</span>)}
             </div>
+            {/* The arrow keys arrive here from the day buttons inside. */}
+            {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions */}
             <div className="grid grid-cols-7 gap-0.5 max-[359px]:gap-0 sm:gap-1" onKeyDown={onGridKey}>
               {days.map((jdn, i) => {
                 const event = islamicEvent(fromJdn('hijri', jdn, hijri))

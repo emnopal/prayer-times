@@ -34,9 +34,18 @@ The app does all calculations in your browser. It does not have a backend. It do
 | Command | Result |
 | --- | --- |
 | `bun test` | Does the tests. |
+| `bun run lint` | Finds usual mistakes in the code. |
+| `bun run typecheck` | Finds type errors in the code. |
 | `bun run build` | Makes the static files in `dist/`. |
 | `bun run preview` | Lets you see the files from `dist/` in your browser. |
 | `bun run build:cities <folder>` | Makes a new city list. |
+
+## Automatic checks
+
+- **Before each commit:** a Git hook does the lint check, the type check, the tests and the build. If a check fails, Git
+  does not make the commit. The command `bun install` sets up this hook.
+- **On GitHub:** the CI workflow does the same checks. It starts for each pull request and for each push to `main`.
+- **Each week:** Dependabot opens pull requests to update the packages.
 
 ## Change the settings
 

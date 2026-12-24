@@ -1,0 +1,25 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "react", "jsx-a11y", "import"],
+  "categories": { "correctness": "error", "suspicious": "error" },
+  "options": { "reportUnusedDisableDirectives": "error" },
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+
+    // Only old versions of React need this.
+    "react/react-in-jsx-scope": "off",
+    // Fonts and styles are imported for their effect.
+    "import/no-unassigned-import": "off",
+    // Small helpers are easier to read next to where they are used.
+    "unicorn/consistent-function-scoping": "off",
+    // These reject the standard ARIA pattern for a search field with a list of results.
+    "jsx-a11y/prefer-tag-over-role": "off",
+    "jsx-a11y/no-noninteractive-element-to-interactive-role": "off",
+    // A table that scrolls sideways must take focus, so the keyboard can scroll it.
+    "jsx-a11y/no-noninteractive-tabindex": ["error", { "roles": ["region"], "tags": [] }],
+    // Our own components may have a prop with this name.
+    "jsx-a11y/no-autofocus": ["error", { "ignoreNonDOM": true }]
+  },
+  "ignorePatterns": ["dist"]
+}

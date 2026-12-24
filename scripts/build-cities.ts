@@ -75,7 +75,7 @@ const cities = rows('cities15000.txt')
       aliases.join('|'),
     ] as const
   })
-  .sort((a, b) => b[8] - a[8])
+  .toSorted((a, b) => b[8] - a[8])
 
 const out = { zones: zones.list, admins: admins.list, countries: countries.list, cities }
 writeFileSync(new URL('../src/data/cities.json', import.meta.url), JSON.stringify(out))

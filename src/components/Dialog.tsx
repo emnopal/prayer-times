@@ -26,6 +26,8 @@ export function Dialog({ title, note, onClose, footer, children }: Props) {
     }
   }, [])
   return (
+    // Clicking outside is a shortcut; Escape and the Close button do the same.
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
     <dialog
       ref={ref}
       className="modal modal-bottom transition-none sm:modal-middle"

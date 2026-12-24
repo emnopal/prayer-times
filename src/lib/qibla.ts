@@ -41,7 +41,7 @@ export function sunAlongQibla(lat: number, lon: number, from: number, to: number
         found.push({ at: t + (MINUTE * Math.abs(a)) / (Math.abs(a - b) || 1), toward })
     }
   }
-  return found.sort((a, b) => a.at - b.at)
+  return found.toSorted((a, b) => a.at - b.at)
 }
 
 const COMPASS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west']

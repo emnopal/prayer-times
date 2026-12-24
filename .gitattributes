@@ -1,0 +1,3 @@
+* text=auto
+# The shell can't run a hook that has Windows line endings.
+.githooks/* text eol=lf

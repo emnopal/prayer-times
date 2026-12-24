@@ -79,7 +79,7 @@ export function Today({ city, calc, hijri, hour12, atMaghrib, seasons }: Props) 
   }
   const season = seasonOf(zonedInstant(jdn + 1, 0, city.zone), fromJdn('gregorian', jdn, hijri).month, city, seasons)
   const coming = [{ name: 'full moon', at: nextMoon(now, 180) }, { name: 'new moon', at: nextMoon(now, 0) }]
-    .sort((a, b) => a.at - b.at)
+    .toSorted((a, b) => a.at - b.at)
     .map((m) => `${m.name} on ${formatDate('gregorian', fromJdn('gregorian', localTime(m.at, city.zone).jdn, hijri))}`)
 
   const facts = [
