@@ -36,6 +36,7 @@ The app does all calculations in your browser. It does not have a backend. It do
 | `bun run check` | Does all the checks and all the tests. |
 | `bun test` | Does the unit tests and the integration tests. |
 | `bun run test:e2e` | Makes the app and does the end-to-end tests in Chrome. Chrome must be installed. |
+| `bun run audit` | Finds packages with high or critical security problems. An internet connection is necessary. |
 | `bun run lint` | Finds usual mistakes in the code. |
 | `bun run typecheck` | Finds type errors in the code. |
 | `bun run build` | Makes the static files in `dist/`. |
@@ -47,7 +48,8 @@ The app does all calculations in your browser. It does not have a backend. It do
 - **Before each commit:** a Git hook does the lint check, the type check, the build, the unit tests and the integration
   tests. If a check fails, Git does not make the commit.
 - **Before each push:** a second Git hook does the end-to-end tests. If a test fails, Git does not push.
-- **On GitHub:** the CI workflow does all these checks again. It starts for each pull request and for each push to `main`.
+- **On GitHub:** the CI workflow first looks for packages with known security problems. If a problem is high or critical,
+  the workflow stops. Then it does all the checks above again. It starts for each pull request and for each push to `main`.
 - **Each week:** Dependabot opens pull requests to update the packages.
 
 The command `bun install` sets up the hooks.

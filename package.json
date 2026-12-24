@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "lint": "oxlint --deny-warnings",
     "typecheck": "tsc --noEmit",
+    "audit": "bun audit --audit-level=high",
     "test": "bun test",
     "test:unit": "bun test tests/unit",
     "test:integration": "bun test tests/integration",

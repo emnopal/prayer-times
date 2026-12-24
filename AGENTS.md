@@ -117,4 +117,6 @@ It runs these checks. You can also run each one alone while you work:
   - For a breaking change, put `!` before the colon, or add a `BREAKING CHANGE: <description>` footer.
 - Do not change the remote, the Git user or the history.
 - The pre-commit hook runs lint, the build and the tests. The pre-push hook runs the end-to-end tests. CI runs all of them.
+- CI stops if `bun run audit` finds a package with a high or critical security problem. Run it when you add or update a
+  package. Update the package to correct the problem. Do not use `--ignore` unless the user agrees.
 - Look at each Dependabot update as at any other change: all checks must pass.
