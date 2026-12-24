@@ -1,0 +1,36 @@
+import { PAGES, expect, expectNoOverflow, open, test } from './fixtures.ts'
+
+for (const width of [320, 360, 390])
+  test(`fits a ${width}px screen, with buttons big enough for a finger`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 })
+    const expectBigTargets = async () => {
+      const small = await page.locator('button:visible, a.tab:visible, select:visible, input:visible:not([type=checkbox]), summary:visible').evaluateAll((all) =>
+        all.map((el) => ({ el, box: el.getBoundingClientRect() }))
+          .filter(({ box }) => box.width < 43.5 || box.height < 43.5)
+          .map(({ el, box }) => `${el.textContent || el.getAttribute('aria-label')} ${box.width.toFixed(1)}x${box.height.toFixed(1)}`))
+      expect(small).toEqual([])
+    }
+    await open(page)
+    for (const hash of PAGES) {
+      await page.goto(`/#${hash}`)
+      await expect(page.locator(`a[href="#${hash}"][aria-current=page]`)).toBeVisible()
+      await expect(page.locator('main section').first()).toBeVisible()
+      await expectNoOverflow(page)
+      await expectBigTargets()
+    }
+    for (const name of ['Settings', 'Change location']) {
+      await page.getByRole('button', { name }).tap()
+      await expect(page.getByRole('dialog', { name })).toBeVisible()
+      await expectNoOverflow(page)
+      await expectBigTargets()
+      await page.getByRole('button', { name: 'Close' }).tap()
+    }
+  })
+
+test('a city can be picked by touch', async ({ page }) => {
+  await open(page)
+  await page.getByRole('button', { name: 'Change location' }).tap()
+  await page.getByRole('combobox', { name: /^City/ }).fill('cairo')
+  await page.getByRole('option', { name: /^Cairo/ }).first().tap()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Cairo')
+})

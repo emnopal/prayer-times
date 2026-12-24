@@ -1,0 +1,113 @@
+import { expect, open, test } from './fixtures.ts'
+
+test('first visit picks a city from the device time zone', async ({ page }) => {
+  await open(page)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Jakarta')
+  const today = page.getByRole('region', { name: 'Today' })
+  await expect(today.getByRole('listitem').locator('time')).toHaveText(['04:14', '05:35', '11:55', '15:21', '18:09', '19:25'])
+})
+
+test('tabs, the back button and direct links lead to each page', async ({ page }) => {
+  await open(page)
+  const nav = page.getByRole('navigation', { name: 'Main' })
+  for (const name of ['Calendar', 'Qibla', 'Methods']) {
+    await nav.getByRole('link', { name }).click()
+    await expect(page.getByRole('region', { name, exact: true })).toBeVisible()
+    await expect(nav.getByRole('link', { name })).toHaveAttribute('aria-current', 'page')
+    await expect(page).toHaveTitle(`${name}, Jakarta`)
+  }
+  await page.goBack()
+  await expect(page).toHaveTitle('Qibla, Jakarta')
+  await nav.getByRole('link', { name: 'Prayer times' }).click()
+  await page.getByRole('link', { name: 'Change madhab or method' }).click()
+  await expect(page).toHaveTitle('Methods, Jakarta')
+})
+
+test('the clock moves on: next prayer, Hijri date and day', async ({ page }) => {
+  await open(page)
+  const today = page.getByRole('region', { name: 'Today' })
+  await expect(today).toContainText('Dhuhr in')
+  await expect(today).toContainText('15 Rajab 1448 AH')
+  await page.clock.setFixedTime('2026-12-24T11:08:00Z')
+  await expect(today).toContainText('Maghrib in')
+  await page.clock.setFixedTime('2026-12-24T11:10:00Z')
+  await expect(today).toContainText('Isha in')
+  await expect(today).toContainText('16 Rajab 1448 AH since Maghrib')
+  await page.clock.setFixedTime('2026-12-24T17:00:01Z')
+  await expect(today).toContainText('25 December 2026')
+  await expect(today).toContainText('16 Rajab 1448 AH')
+  await expect(today).not.toContainText('since Maghrib')
+})
+
+test('location and settings survive a reload', async ({ page }) => {
+  await open(page)
+  await page.getByRole('button', { name: 'Change location' }).click()
+  // The search field is ready to type in.
+  await page.keyboard.type('makkah')
+  await expect(page.getByRole('option', { name: /^Makkah/ })).toHaveAttribute('aria-selected', 'true')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Makkah')
+
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await page.getByRole('button', { name: 'AMOLED' }).click()
+  await page.getByRole('combobox', { name: /^Madhab/ }).selectOption('hanbali')
+  await page.keyboard.press('Escape')
+  await page.reload()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Makkah')
+  await expect(page.getByRole('region', { name: 'Today' })).toContainText('Hanbali')
+  await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(0, 0, 0)')
+})
+
+test('the Device theme follows the device', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  await open(page)
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'light')
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark')
+})
+
+test('works without a connection once it has loaded', async ({ page, context }) => {
+  await open(page)
+  await context.setOffline(true)
+  await page.getByRole('button', { name: 'Change location' }).click()
+  await page.getByRole('combobox', { name: /^City/ }).fill('london')
+  await page.getByRole('option', { name: /^London.*United Kingdom/ }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('London')
+  for (const name of ['Calendar', 'Qibla', 'Methods']) {
+    await page.getByRole('link', { name, exact: true }).click()
+    await expect(page.getByRole('region', { name, exact: true })).toBeVisible()
+  }
+})
+
+test('settings changed in one tab show in the other', async ({ page, context }) => {
+  await open(page)
+  const other = await context.newPage()
+  await other.goto('/#times')
+  await other.getByRole('button', { name: 'Settings' }).click()
+  await other.getByRole('button', { name: '6:30 PM' }).click()
+  await expect(page.getByRole('region', { name: 'Today' }).getByRole('listitem').nth(4)).toContainText('6:09 PM')
+})
+
+test('your own coordinates give your own times', async ({ page }) => {
+  await open(page, 'qibla')
+  await page.getByRole('button', { name: 'Change location' }).click()
+  await page.getByRole('button', { name: 'Enter coordinates' }).click()
+  await page.getByLabel('Latitude').fill('-33.8688')
+  await page.getByLabel('Longitude').fill('151.2093')
+  await page.getByLabel('Name (optional)').fill('Home')
+  await page.getByRole('button', { name: 'Use this location' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Home')
+  await expect(page.getByRole('region', { name: 'Qibla' })).toContainText('277.5°')
+})
+
+test.describe('when the city list does not load', () => {
+  test.use({ allowErrors: true })
+  test('it says so, and Reload tries again', async ({ page }) => {
+    await page.route('**/cities-*.js', (route) => route.abort())
+    await page.goto('/')
+    await expect(page.getByRole('heading', { name: 'The city list didn’t load' })).toBeVisible()
+    await page.unroute('**/cities-*.js')
+    await page.getByRole('button', { name: 'Reload' }).click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Jakarta')
+  })
+})

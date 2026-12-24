@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test'
 import * as adhan from 'adhan'
-import raw from '../src/data/cities.json'
-import { fromJdn, monthDays, toJdn, type CalendarId, type HijriOptions } from '../src/lib/calendars.ts'
-import { customCity, decodeCities, nearestCity, searchCities } from '../src/lib/cities.ts'
-import { METHODS, METHOD_IDS } from '../src/lib/methods.ts'
-import { distanceKm, KAABA, qiblaBearing, sunAlongQibla } from '../src/lib/qibla.ts'
-import { seasonOf } from '../src/lib/season.ts'
-import { moonEcliptic, moonElongation, moonOfDay, moonPosition, nextMoon, sublunarPoint } from '../src/lib/moon.ts'
-import { PRAYERS, daylight, hijriDayAt, prayerTimes, subsolarPoint, sunAltitude, sunAzimuth, sunPosition, type CalcOptions, type Place } from '../src/lib/prayer.ts'
-import { formatTime, gregorianOf, localTime } from '../src/lib/timezone.ts'
+import raw from '../../src/data/cities.json'
+import { fromJdn, monthDays, toJdn, type CalendarId, type HijriOptions } from '../../src/lib/calendars.ts'
+import { customCity, decodeCities, nearestCity, searchCities } from '../../src/lib/cities.ts'
+import { METHODS, METHOD_IDS } from '../../src/lib/methods.ts'
+import { distanceKm, KAABA, qiblaBearing, sunAlongQibla } from '../../src/lib/qibla.ts'
+import { seasonOf } from '../../src/lib/season.ts'
+import { moonEcliptic, moonElongation, moonOfDay, moonPosition, nextMoon, sublunarPoint } from '../../src/lib/moon.ts'
+import { PRAYERS, daylight, hijriDayAt, prayerTimes, subsolarPoint, sunAltitude, sunAzimuth, sunPosition, type CalcOptions, type Place } from '../../src/lib/prayer.ts'
+import { formatTime, gregorianOf, localTime } from '../../src/lib/timezone.ts'
 
 const um: HijriOptions = { variant: 'umalqura', offset: 0 }
 const civil: HijriOptions = { variant: 'civil', offset: 0 }

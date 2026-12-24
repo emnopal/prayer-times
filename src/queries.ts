@@ -1,8 +1,23 @@
-import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query'
+import { QueryClient, keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query'
 import { fromJdn, type HijriOptions } from './lib/calendars.ts'
 import { loadCities, searchCities, type City } from './lib/cities.ts'
 import { METHODS, METHOD_IDS } from './lib/methods.ts'
 import { daylight, prayerTimes, type CalcOptions } from './lib/prayer.ts'
+
+export const createQueryClient = () =>
+  new QueryClient({
+    defaultOptions: {
+      queries: {
+        // Everything is computed locally: run without a connection, and never refetch,
+        // because the same inputs always give the same answer.
+        networkMode: 'always',
+        staleTime: Infinity,
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: false,
+        retry: false,
+      },
+    },
+  })
 
 const placeKey = ({ lat, lon, elevation, zone }: City) => ({ lat, lon, elevation, zone })
 

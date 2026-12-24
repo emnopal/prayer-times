@@ -4,7 +4,7 @@
 # Conflict markers and stray whitespace in the staged changes.
 git diff --cached --check || exit 1
 
-# Text and GitHub settings can't break the app.
+# Text and GitHub settings can't break the app. README.md is checked against the city data in CI.
 git diff --cached --name-only | grep -qvE '\.md$|^\.github/' || exit 0
 
 if ! command -v bun >/dev/null 2>&1; then
@@ -20,9 +20,13 @@ stop() {
 # Lint is almost instant, so it goes first.
 bun run lint || stop
 
-# The build does the type check too.
+# The rest runs side by side. The build does the type check too.
 bun run build &
 build=$!
-bun test
-tests=$?
-wait "$build" && [ "$tests" -eq 0 ] || stop
+bun run test:integration &
+integration=$!
+bun run test:unit
+unit=$?
+wait "$build" || unit=1
+wait "$integration" || unit=1
+[ "$unit" -eq 0 ] || stop

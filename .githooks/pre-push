@@ -1,0 +1,7 @@
+#!/bin/sh
+# The end-to-end tests take longer, so they run before a push and not before each commit.
+# To skip them once: git push --no-verify
+if ! bun run test:e2e; then
+  echo 'pre-push: the end-to-end tests failed, so nothing was pushed.' >&2
+  exit 1
+fi

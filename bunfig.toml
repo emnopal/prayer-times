@@ -1,0 +1,4 @@
+[test]
+# Has to run before the testing library loads, so it can't be an import in the test files.
+preload = ["./tests/integration/dom.ts"]
+coveragePathIgnorePatterns = ["tests/**"]

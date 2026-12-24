@@ -33,7 +33,9 @@ The app does all calculations in your browser. It does not have a backend. It do
 
 | Command | Result |
 | --- | --- |
-| `bun test` | Does the tests. |
+| `bun run check` | Does all the checks and all the tests. |
+| `bun test` | Does the unit tests and the integration tests. |
+| `bun run test:e2e` | Makes the app and does the end-to-end tests in Chrome. Chrome must be installed. |
 | `bun run lint` | Finds usual mistakes in the code. |
 | `bun run typecheck` | Finds type errors in the code. |
 | `bun run build` | Makes the static files in `dist/`. |
@@ -42,10 +44,15 @@ The app does all calculations in your browser. It does not have a backend. It do
 
 ## Automatic checks
 
-- **Before each commit:** a Git hook does the lint check, the type check, the tests and the build. If a check fails, Git
-  does not make the commit. The command `bun install` sets up this hook.
-- **On GitHub:** the CI workflow does the same checks. It starts for each pull request and for each push to `main`.
+- **Before each commit:** a Git hook does the lint check, the type check, the build, the unit tests and the integration
+  tests. If a check fails, Git does not make the commit.
+- **Before each push:** a second Git hook does the end-to-end tests. If a test fails, Git does not push.
+- **On GitHub:** the CI workflow does all these checks again. It starts for each pull request and for each push to `main`.
 - **Each week:** Dependabot opens pull requests to update the packages.
+
+The command `bun install` sets up the hooks.
+
+If you change the code, obey the rules in [AGENTS.md](AGENTS.md). They are for people and for AI agents.
 
 ## Change the settings
 
@@ -132,7 +139,8 @@ shows a message when it does this.
 | Settings | `src/settings.ts` |
 | Colours and themes (Tailwind CSS and daisyUI) | `src/styles.css` |
 | Shared controls | `src/components/ui.tsx` |
-| Tests | `tests/lib.test.ts` |
+| Unit tests and integration tests | `tests/` |
+| End-to-end tests | `e2e/` |
 
 ## Update the city data
 
