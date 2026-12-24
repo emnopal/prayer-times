@@ -91,7 +91,8 @@ It runs these checks. You can also run each one alone while you work:
 ## Documents
 
 - If you change a command, a feature or a calculation, change `README.md` in the same work.
-- Write `README.md` and this file in simple English that follows ASD-STE100: short sentences, active voice, one
+- If you change a formula, a constant or a method, change the page in `docs/math` in the same work.
+- Write `README.md`, `docs` and this file in simple English that follows ASD-STE100: short sentences, active voice, one
   instruction in each step.
 
 ## Git

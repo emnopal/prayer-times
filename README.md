@@ -71,6 +71,8 @@ The bottom of the window shows the new times immediately.
 
 ## How the app calculates
 
+This is a summary. For all the formulas, with examples and sources, read [The math in this app](docs/math/README.md).
+
 ### Methods and madhabs
 
 The method sets the sun angles for Fajr and Isha. The madhab sets the time for Asr. Asr is later for the Hanafi madhab.
