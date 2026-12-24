@@ -1,0 +1,116 @@
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { CalendarSection } from './components/CalendarSection.tsx'
+import { LocationDialog } from './components/LocationDialog.tsx'
+import { Methods } from './components/Methods.tsx'
+import { Qibla } from './components/Qibla.tsx'
+import { SettingsDialog } from './components/SettingsDialog.tsx'
+import { Today } from './components/Today.tsx'
+import { customCity, defaultCity } from './lib/cities.ts'
+import { useCities } from './queries.ts'
+import { calcOptions, useSettings } from './settings.ts'
+
+const PAGES = [
+  { hash: '#times', label: 'Prayer times' },
+  { hash: '#calendar', label: 'Calendar' },
+  { hash: '#qibla', label: 'Qibla' },
+  { hash: '#methods', label: 'Methods' },
+]
+const onHash = (notify: () => void) => {
+  window.addEventListener('hashchange', notify)
+  return () => window.removeEventListener('hashchange', notify)
+}
+function usePage() {
+  const hash = useSyncExternalStore(onHash, () => location.hash)
+  return (PAGES.find((p) => p.hash === hash) ?? PAGES[0]!).hash
+}
+
+export function App() {
+  const [settings, update] = useSettings()
+  const [open, setOpen] = useState<'location' | 'settings' | null>(null)
+  const page = usePage()
+  const { data: cities, isError } = useCities()
+  const { cityId, customPlace, useCustomPlace } = settings
+
+  const city = useMemo(() => {
+    if (!cities) return undefined
+    if (useCustomPlace && customPlace) return customCity(cities, customPlace)
+    return cities.find((c) => c.id === cityId) ?? defaultCity(cities)
+  }, [cities, cityId, customPlace, useCustomPlace])
+
+  const pageLabel = PAGES.find((p) => p.hash === page)!.label
+  useEffect(() => {
+    document.title = city ? `${pageLabel}, ${city.name}` : pageLabel
+  }, [pageLabel, city])
+
+  if (isError)
+    return (
+      <main className="mx-auto my-[20vh] grid max-w-lg justify-items-start gap-4 p-4">
+        <h1>The city list didn’t load</h1>
+        <p>It is part of the app’s own files. Reload the page to try again.</p>
+        <button className="btn btn-primary" onClick={() => location.reload()}>Reload</button>
+      </main>
+    )
+  if (!city)
+    return (
+      <main className="mx-auto my-[20vh] grid max-w-lg gap-4 p-4" aria-busy="true">
+        <h1>Prayer times</h1>
+        <p role="status">Loading the city list…</p>
+      </main>
+    )
+
+  const calc = calcOptions(settings, city.countryCode)
+  const hijri = { variant: settings.hijriVariant, offset: settings.hijriOffset }
+  const close = () => setOpen(null)
+  const shared = { city, calc, hijri, hour12: settings.hour12, atMaghrib: settings.hijriAtMaghrib, seasons: settings.seasons }
+
+  return (
+    <div className="mx-auto max-w-[65rem] px-3.5 pt-5 pb-8 sm:px-6">
+      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
+        <div className="flex flex-wrap items-baseline gap-x-2.5 leading-tight max-sm:flex-[1_1_min-content]">
+          <h1>{city.name}</h1>
+          <p className="text-muted">
+            {[city.region !== city.name && city.region, city.country].filter(Boolean).join(', ')}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          <button className="btn btn-outline max-sm:px-2.5" onClick={() => setOpen('location')}>Change location</button>
+          <button className="btn btn-outline max-sm:px-2.5" onClick={() => setOpen('settings')}>Settings</button>
+        </div>
+      </header>
+      <nav className="tabs tabs-box mt-3 flex-nowrap bg-base-300 sm:gap-1 p-1 shadow-none sm:w-fit" aria-label="Main">
+        {PAGES.map((p) => (
+          <a
+            key={p.hash} href={p.hash} aria-current={p.hash === page ? 'page' : undefined}
+            className={`tab flex-auto px-1.5 font-display text-base whitespace-nowrap active:underline max-[359px]:px-1 max-[359px]:text-sm sm:px-6 sm:text-lg ${p.hash === page ? 'bg-primary font-medium text-primary-content hover:text-primary-content' : 'text-base-content hover:bg-base-100'}`}
+          >
+            {p.label}
+          </a>
+        ))}
+      </nav>
+
+      <main>
+        {page === '#times' && <Today {...shared} />}
+        {page === '#calendar' && <CalendarSection key={`${city.id} ${city.zone}`} {...shared} />}
+        {page === '#qibla' && <Qibla city={city} hour12={settings.hour12} />}
+        {page === '#methods' && <Methods city={city} calc={calc} hijri={hijri} settings={settings} update={update} />}
+      </main>
+
+      <footer className="mt-9 text-sm text-muted">
+        <p>
+          Calculated on your device. Prayer times use this method: {calc.method.name}. They can differ by a few
+          minutes from your mosque’s; follow your local authority where they do.
+        </p>
+        <p>City data: GeoNames, CC BY 4.0.</p>
+      </footer>
+
+      {open === 'location' && (
+        <LocationDialog
+          current={city} isCustom={useCustomPlace} customPlace={customPlace} onClose={close}
+          onPick={(c) => { update({ cityId: c.id, useCustomPlace: false }); close() }}
+          onCustom={(p) => { update({ customPlace: p, useCustomPlace: true }); close() }}
+        />
+      )}
+      {open === 'settings' && <SettingsDialog settings={settings} update={update} city={city} onClose={close} />}
+    </div>
+  )
+}

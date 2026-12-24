@@ -1,0 +1,142 @@
+# Prayer times
+
+This app shows the Islamic prayer times for 31,850 cities. You can also enter your own coordinates.
+
+The app does all calculations in your browser. It does not have a backend. It does not call an API.
+
+## What the app shows
+
+- **Prayer times:** the times for today, the time to the next prayer, and the positions of the sun and the moon.
+- **Calendar:** the Gregorian, Hijri and Persian dates, with the prayer times for each day.
+- **Qibla:** the direction and the distance to the Kaaba.
+- **Methods:** the times for today from 24 calculation methods.
+
+## Start the app
+
+[Bun](https://bun.sh) is necessary for the tests and for the city data script. You can use `npm` for the other commands.
+
+1. Install the packages:
+
+   ```sh
+   bun install
+   ```
+
+2. Start the app:
+
+   ```sh
+   bun run dev
+   ```
+
+3. Open http://localhost:5173 in your browser.
+
+## Other commands
+
+| Command | Result |
+| --- | --- |
+| `bun test` | Does the tests. |
+| `bun run build` | Makes the static files in `dist/`. |
+| `bun run preview` | Lets you see the files from `dist/` in your browser. |
+| `bun run build:cities <folder>` | Makes a new city list. |
+
+## Change the settings
+
+Open **Settings** to change the madhab, the calculation method, the dates, the theme or the clock.
+
+If the times are different from the times of your mosque, do these steps:
+
+1. Open **Settings**.
+2. Select the madhab and the calculation method that your mosque uses.
+3. If the times are still different, open **Times differ from your mosque?**.
+4. Enter the number of minutes to add to each prayer time.
+
+The bottom of the window shows the new times immediately.
+
+## How the app calculates
+
+### Methods and madhabs
+
+The method sets the sun angles for Fajr and Isha. The madhab sets the time for Asr. Asr is later for the Hanafi madhab.
+
+The Ja'fari madhab has a later Maghrib. For this madhab, the app calculates the middle of the night from sunset to Fajr.
+
+The app uses an 18° Fajr angle for Muhammadiyah. The source is Munas Tarjih XXXI (2020). The app also uses a margin of
+2 minutes. This margin is an assumption. It is the same as the Kemenag margin.
+
+### Elevation
+
+At a high elevation, the sun rises earlier and sets later. The app uses this sun altitude, in degrees, for sunrise and
+Maghrib:
+
+`-(0.833 + 0.0347 × √elevation in metres)`
+
+This formula is correct only if the land around the city is lower than the city. If the city is on a plateau or in a
+valley, set **Allow for elevation** to off.
+
+### Your own coordinates
+
+The elevation is optional. If you do not enter an elevation, the app uses 1 m.
+
+The app gets the time zone and the usual method from the nearest city in the list. You can change the time zone.
+
+### Hijri calendar
+
+The app uses the Umm al-Qura calendar for the years 1300 to 1600 AH. The browser contains the month lengths for these
+years. For other years, the app uses the tabular calendar, which has a fixed rule.
+
+In some countries, a moon sighting sets the start of the month. If your local date is different, use
+**Shift the Hijri date** in Settings.
+
+A new Hijri day starts at Maghrib. You can change this to midnight in Settings. Each day in the calendar shows the
+Hijri date for the daytime.
+
+### Persian calendar
+
+This is the solar calendar of Iran. The app shows SH after the year. The year starts at the March equinox. The app
+finds the leap years with the table by K. M. Borkowski.
+
+### Seasons
+
+The equinoxes and the solstices set the dates of spring, summer, autumn and winter.
+
+In the tropics, the app shows a rainy season or a dry season. This is the usual pattern. It is not a weather forecast.
+You can change the type of season in Settings.
+
+### Places far from the equator
+
+On some days, the sun does not rise or does not set. For these days, the app uses the times for latitude 48.5°. The app
+shows a message when it does this.
+
+## Where to find the code
+
+| Part | File |
+| --- | --- |
+| Sun position and prayer times | `src/lib/prayer.ts` |
+| Moon phases and moon position | `src/lib/moon.ts` |
+| Seasons | `src/lib/season.ts` |
+| Qibla direction and distance | `src/lib/qibla.ts` |
+| Methods, madhabs and the usual method for each country | `src/lib/methods.ts` |
+| Calendars | `src/lib/calendars.ts` |
+| Time zones | `src/lib/timezone.ts` |
+| City search | `src/lib/cities.ts` |
+| City list | `src/data/cities.json` |
+| Queries (TanStack Query) | `src/queries.ts` |
+| Settings | `src/settings.ts` |
+| Colours and themes (Tailwind CSS and daisyUI) | `src/styles.css` |
+| Shared controls | `src/components/ui.tsx` |
+| Tests | `tests/lib.test.ts` |
+
+## Update the city data
+
+1. Make a new folder.
+2. Download these files from https://download.geonames.org/export/dump/ into the folder:
+   - `cities15000.zip`
+   - `countryInfo.txt`
+   - `admin1CodesASCII.txt`
+3. Extract `cities15000.zip` into the same folder.
+4. Run this command. Replace `<folder>` with the path of your folder:
+
+   ```sh
+   bun run build:cities <folder>
+   ```
+
+The city data is from GeoNames. The license is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
