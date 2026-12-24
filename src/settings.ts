@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
 import type { HijriVariant } from './lib/calendars.ts'
 import type { CustomPlace } from './lib/cities.ts'
-import { METHODS, usualMethod, type Madhab, type Method, type MethodId } from './lib/methods.ts'
+import { MADHABS, METHODS, METHOD_IDS, usualMethod, type Madhab, type Method, type MethodId } from './lib/methods.ts'
 import type { SeasonStyle } from './lib/season.ts'
 import type { CalcOptions, HighLatitudeRule, PrayerName } from './lib/prayer.ts'
 
@@ -45,11 +45,41 @@ export const DEFAULTS: Settings = {
 }
 const KEY = 'prayer-times:settings'
 
+const CHOICES: Partial<Record<keyof Settings, readonly unknown[]>> = {
+  method: ['auto', 'custom', ...METHOD_IDS],
+  madhab: Object.keys(MADHABS),
+  highLatitude: ['angle', 'seventh', 'middle'] satisfies HighLatitudeRule[],
+  hijriVariant: ['umalqura', 'civil'] satisfies HijriVariant[],
+  seasons: ['auto', 'four', 'tropical'] satisfies SeasonStyle[],
+  theme: ['system', 'light', 'dark', 'amoled'] satisfies Settings['theme'][],
+}
+const numbers = (...values: unknown[]) => values.every(Number.isFinite)
+
+function isPlace(p: CustomPlace) {
+  try {
+    // Throws for a time zone that this browser doesn't know.
+    new Intl.DateTimeFormat('en', { timeZone: p.zone }).format()
+    return typeof p.zone === 'string' && typeof p.name === 'string' && numbers(p.lat, p.lon, p.elevation)
+  } catch {
+    return false
+  }
+}
+
+function isValid(key: keyof Settings, value: any): boolean {
+  if (CHOICES[key]) return CHOICES[key].includes(value)
+  if (key === 'cityId') return value === null || numbers(value)
+  if (key === 'customPlace') return value === null || isPlace(value)
+  if (key === 'customAngles') return numbers(value?.fajr, value?.isha)
+  if (key === 'adjust') return value !== null && typeof value === 'object' && numbers(...Object.values(value))
+  return typeof value === typeof DEFAULTS[key]
+}
+
+/** Saved settings can be damaged or from another version, so anything unusable goes back to its default. */
 function load(): Settings {
   try {
-    const saved = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') } as Settings
-    if (saved.method !== 'auto' && saved.method !== 'custom' && !(saved.method in METHODS)) saved.method = 'auto'
-    return saved
+    const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}')
+    const keys = Object.keys(DEFAULTS) as (keyof Settings)[]
+    return { ...DEFAULTS, ...Object.fromEntries(keys.filter((k) => k in saved && isValid(k, saved[k])).map((k) => [k, saved[k]])) }
   } catch {
     return DEFAULTS
   }
@@ -82,7 +112,7 @@ export function useSettings() {
 }
 
 export function resolveMethod(s: Settings, countryCode: string): Method {
-  if (s.method === 'custom') return { name: 'Your own angles',...s.customAngles }
+  if (s.method === 'custom') return { name: 'Your own angles', ...s.customAngles }
   return METHODS[s.method === 'auto' ? usualMethod(countryCode, s.madhab) : s.method]
 }
 
