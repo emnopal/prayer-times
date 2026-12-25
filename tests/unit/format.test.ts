@@ -1,8 +1,10 @@
 import { describe, expect, test } from 'bun:test'
-import { addMonths, formatDate, fromJdn, islamicEvent, monthDays, monthNames, shortMonth, toJdn, weekdayOf } from '../../src/lib/calendars.ts'
-import { compassName } from '../../src/lib/qibla.ts'
-import { formatDuration, formatTime, localTime, utcOffset, zonedInstant } from '../../src/lib/timezone.ts'
+import { addMonths, fromJdn, islamicEvent, monthDays, toJdn, weekdayOf } from '../../src/lib/calendars.ts'
+import { compassPoint } from '../../src/lib/qibla.ts'
+import { formatTime, localTime, utcOffset, zonedInstant } from '../../src/lib/timezone.ts'
+import { textFor } from '../../src/text.tsx'
 
+const { t, date: formatDate, duration: formatDuration } = textFor('en')
 const hijri = { variant: 'umalqura', offset: 0 } as const
 const g = (year: number, month: number, day: number) => toJdn('gregorian', { year, month, day }, hijri)
 
@@ -74,15 +76,11 @@ describe('dates', () => {
     expect([2023, 2024, 1900, 2000].map(february)).toEqual([28, 29, 28, 29])
   })
 
-  test('every calendar names twelve months, long and short', () => {
-    for (const id of ['gregorian', 'hijri', 'persian'] as const) {
-      expect(new Set(monthNames(id)).size).toBe(12)
-      expect(new Set(monthNames(id).map((_, i) => shortMonth(id, i + 1))).size).toBe(12)
-    }
-  })
-
   test('Islamic events', () => {
-    const event = (month: number, day: number) => islamicEvent({ year: 1448, month, day })
+    const event = (month: number, day: number) => {
+      const id = islamicEvent({ year: 1448, month, day })
+      return id && t.events[id]
+    }
     expect(event(9, 1)).toBe('Ramadan begins')
     expect(event(10, 1)).toBe('Eid al-Fitr')
     expect(event(12, 10)).toBe('Eid al-Adha')
@@ -92,7 +90,7 @@ describe('dates', () => {
 })
 
 test('compass names, wrapping back to north', () => {
-  expect([0, 44, 90, 180, 225, 295.2, 337.4, 337.5, 359.9].map(compassName)).toEqual([
+  expect([0, 44, 90, 180, 225, 295.2, 337.4, 337.5, 359.9].map((d) => t.compass[compassPoint(d)])).toEqual([
     'north', 'north-east', 'east', 'south', 'south-west', 'north-west', 'north-west', 'north', 'north',
   ])
 })

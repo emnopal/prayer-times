@@ -164,42 +164,16 @@ export function monthDays(calendar: CalendarId, date: YMD, hijri: HijriOptions):
   return Array.from({ length: next - first }, (_, i) => first + i)
 }
 
-const MONTHS: Record<CalendarId, string[]> = {
-  gregorian: [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December',
-  ],
-  hijri: [
-    'Muharram', 'Safar', 'Rabi al-Awwal', 'Rabi al-Thani', 'Jumada al-Ula', 'Jumada al-Akhirah',
-    'Rajab', 'Shaban', 'Ramadan', 'Shawwal', 'Dhu al-Qadah', 'Dhu al-Hijjah',
-  ],
-  persian: [
-    'Farvardin', 'Ordibehesht', 'Khordad', 'Tir', 'Mordad', 'Shahrivar',
-    'Mehr', 'Aban', 'Azar', 'Dey', 'Bahman', 'Esfand',
-  ],
-}
-const SHORT_MONTHS: Record<CalendarId, string[]> = {
-  gregorian: MONTHS.gregorian.map((m) => m.slice(0, 3)),
-  hijri: ['Muh', 'Saf', 'Rab I', 'Rab II', 'Jum I', 'Jum II', 'Raj', 'Sha', 'Ram', 'Shaw', 'Qad', 'Hij'],
-  persian: ['Far', 'Ord', 'Khor', 'Tir', 'Mor', 'Shah', 'Mehr', 'Aban', 'Azar', 'Dey', 'Bah', 'Esf'],
-}
-/** AH: lunar years since the Hijra. SH: solar years since the Hijra. */
-const ERA: Record<CalendarId, string> = { gregorian: '', hijri: ' AH', persian: ' SH' }
-export const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Jummah', 'Saturday']
-export const monthNames = (calendar: CalendarId) => MONTHS[calendar]
-export const shortMonth = (calendar: CalendarId, month: number) => SHORT_MONTHS[calendar][month - 1]!
-
-export const formatDate = (calendar: CalendarId, d: YMD) =>
-  `${d.day} ${MONTHS[calendar][d.month - 1]} ${d.year}${ERA[calendar]}`
-
-const EVENTS: Record<string, string> = {
-  '1-1': 'Islamic New Year',
-  '1-10': 'Ashura',
-  '3-12': 'Mawlid an-Nabi',
-  '7-27': "Isra and Mi'raj",
-  '9-1': 'Ramadan begins',
-  '10-1': 'Eid al-Fitr',
-  '12-9': 'Day of Arafah',
-  '12-10': 'Eid al-Adha',
-}
-export const islamicEvent = (h: YMD): string | undefined => EVENTS[`${h.month}-${h.day}`]
+/** By month and day of the Hijri year. */
+const EVENTS = {
+  '1-1': 'newYear',
+  '1-10': 'ashura',
+  '3-12': 'mawlid',
+  '7-27': 'israMiraj',
+  '9-1': 'ramadan',
+  '10-1': 'eidAlFitr',
+  '12-9': 'arafah',
+  '12-10': 'eidAlAdha',
+} as const
+export type EventId = (typeof EVENTS)[keyof typeof EVENTS]
+export const islamicEvent = (h: YMD) => (EVENTS as Record<string, EventId | undefined>)[`${h.month}-${h.day}`]

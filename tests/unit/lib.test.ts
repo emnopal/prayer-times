@@ -9,6 +9,7 @@ import { seasonOf } from '../../src/lib/season.ts'
 import { moonEcliptic, moonElongation, moonOfDay, moonPosition, nextMoon, sublunarPoint } from '../../src/lib/moon.ts'
 import { PRAYERS, daylight, hijriDayAt, prayerTimes, subsolarPoint, sunAltitude, sunAzimuth, sunPosition, type CalcOptions, type Place } from '../../src/lib/prayer.ts'
 import { formatTime, gregorianOf, localTime } from '../../src/lib/timezone.ts'
+import { textFor } from '../../src/text.tsx'
 
 const um: HijriOptions = { variant: 'umalqura', offset: 0 }
 const civil: HijriOptions = { variant: 'civil', offset: 0 }
@@ -248,11 +249,11 @@ describe('moon', () => {
   })
   test('the day of a phase is named after it, and days around it are not', () => {
     const day = Date.parse('2025-03-14T00:00Z')
-    expect(moonOfDay(day, day + 864e5).name).toBe('Full moon')
-    expect(moonOfDay(day - 864e5, day).name).toBe('Waxing gibbous')
-    expect(moonOfDay(day + 864e5, day + 2 * 864e5).name).toBe('Waning gibbous')
+    expect(textFor('en').moon(moonOfDay(day, day + 864e5).phase)).toBe('Full moon')
+    expect(textFor('en').moon(moonOfDay(day - 864e5, day).phase)).toBe('Waxing gibbous')
+    expect(textFor('en').moon(moonOfDay(day + 864e5, day + 2 * 864e5).phase)).toBe('Waning gibbous')
     const start = Date.parse('2026-01-01T00:00Z')
-    const names = Array.from({ length: 365 }, (_, i) => moonOfDay(start + i * 864e5, start + (i + 1) * 864e5).name)
+    const names = Array.from({ length: 365 }, (_, i) => textFor('en').moon(moonOfDay(start + i * 864e5, start + (i + 1) * 864e5).phase))
     expect(names.filter((n) => n === 'New moon').length).toBeWithin(12, 14)
     expect(names.filter((n) => n === 'Full moon').length).toBeWithin(12, 14)
     expect(moonElongation(start)).toBeWithin(0, 360)
@@ -287,7 +288,7 @@ test('where the moon is', () => {
 test('seasons', () => {
   const on = (name: string, m: number, d: number, style: 'auto' | 'four' = 'auto') => {
     const c = cities.find((x) => x.name === name)!
-    return seasonOf(Date.UTC(2026, m - 1, d + 1), m, c, style)
+    return textFor('en').t.seasons[seasonOf(Date.UTC(2026, m - 1, d + 1), m, c, style)]
   }
   expect([on('London', 3, 19), on('London', 3, 20), on('London', 6, 21), on('London', 9, 23), on('London', 12, 21)])
     .toEqual(['Winter', 'Spring', 'Summer', 'Autumn', 'Winter'])

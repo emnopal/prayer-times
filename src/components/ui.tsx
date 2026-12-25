@@ -65,7 +65,7 @@ export function Rows({ rows }: { rows: { label: string; value: ReactNode }[] }) 
       {rows.map((r) => (
         <div key={r.label} className="flex justify-between gap-4 border-b border-base-300 py-1">
           <dt>{r.label}</dt>
-          <dd className="text-right font-semibold">{r.value}</dd>
+          <dd className="text-end font-semibold">{r.value}</dd>
         </div>
       ))}
     </dl>

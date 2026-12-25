@@ -51,12 +51,6 @@ export function formatTime(ms: number, zone: string, hour12: boolean, seconds = 
   return hour12 ? `${hour % 12 || 12}:${rest} ${hour < 12 ? 'AM' : 'PM'}` : `${pad(hour)}:${rest}`
 }
 
-/** e.g. "12 h 30 min" */
-export function formatDuration(ms: number) {
-  const min = Math.round(ms / 60_000)
-  return `${Math.floor(min / 60)} h ${min % 60} min`
-}
-
 /** e.g. "UTC+5:30" */
 export function utcOffset(ms: number, zone: string) {
   const l = localTime(ms, zone)

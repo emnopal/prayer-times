@@ -34,14 +34,15 @@ export const test = base.extend<{ allowErrors: boolean; guard: void }>({
   }, { auto: true }],
 })
 
-export async function open(page: Page, hash: string = 'times', settings?: object) {
+/** `menu` is the name of the navigation, which depends on the language. */
+export async function open(page: Page, hash: string = 'times', settings?: object, menu = 'Main') {
   if (settings)
     await page.addInitScript((s) => {
       // Only the first time, so a reload keeps what the test changed.
       if (!localStorage.getItem('prayer-times:settings')) localStorage.setItem('prayer-times:settings', s)
     }, JSON.stringify(settings))
   await page.goto(`/#${hash}`)
-  await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible()
+  await expect(page.getByRole('navigation', { name: menu })).toBeVisible()
 }
 
 export async function expectAccessible(page: Page) {

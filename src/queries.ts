@@ -3,6 +3,7 @@ import { fromJdn, type HijriOptions } from './lib/calendars.ts'
 import { loadCities, searchCities, type City } from './lib/cities.ts'
 import { METHODS, METHOD_IDS } from './lib/methods.ts'
 import { daylight, prayerTimes, type CalcOptions } from './lib/prayer.ts'
+import type { Text } from './text.tsx'
 
 export const createQueryClient = () =>
   new QueryClient({
@@ -24,10 +25,10 @@ const placeKey = ({ lat, lon, elevation, zone }: City) => ({ lat, lon, elevation
 const citiesQuery = queryOptions({ queryKey: ['cities'], queryFn: loadCities, gcTime: Infinity })
 export const useCities = () => useQuery(citiesQuery)
 
-export const useCitySearch = (term: string) =>
+export const useCitySearch = (term: string, { language, country }: Text) =>
   useQuery({
-    queryKey: ['city-search', term.trim()],
-    queryFn: async ({ client }) => searchCities(await client.ensureQueryData(citiesQuery), term),
+    queryKey: ['city-search', term.trim(), language],
+    queryFn: async ({ client }) => searchCities(await client.ensureQueryData(citiesQuery), term, undefined, country),
     placeholderData: keepPreviousData,
   })
 

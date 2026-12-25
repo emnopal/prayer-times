@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { useText } from '../text.tsx'
 
 interface Props {
   title: string
@@ -12,6 +13,7 @@ interface Props {
 
 /** A centred window; on phones, a sheet from the bottom edge, as wide as the screen. */
 export function Dialog({ title, note, onClose, footer, children }: Props) {
+  const { t } = useText()
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const el = ref.current!
@@ -46,7 +48,7 @@ export function Dialog({ title, note, onClose, footer, children }: Props) {
             <h2>{title}</h2>
             <p className="mt-1 text-muted">{note}</p>
           </div>
-          <button className="btn btn-outline" onClick={onClose}>Close</button>
+          <button className="btn btn-outline" onClick={onClose}>{t.app.close}</button>
         </div>
         <div className="min-h-0 overflow-y-auto px-4 py-6 sm:px-8 sm:py-7">{children}</div>
         {footer && <div className="border-t border-base-300 bg-base-100 px-4 py-3 sm:px-8 sm:py-4">{footer}</div>}

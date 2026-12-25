@@ -3,7 +3,7 @@ import { sunPosition } from './prayer.ts'
 
 export type SeasonStyle = 'auto' | 'four' | 'tropical'
 
-const FOUR = ['Spring', 'Summer', 'Autumn', 'Winter'] as const
+const FOUR = ['spring', 'summer', 'autumn', 'winter'] as const
 const TROPIC = 23.44
 /** Desert countries reaching into the tropics, where rainy and dry seasons don't describe the year. */
 const ARID = new Set(['SA', 'YE', 'OM', 'AE', 'QA', 'EG', 'LY', 'DZ', 'EH'])
@@ -20,9 +20,9 @@ function fourSeasons(ms: number, lat: number) {
 function tropicalSeason(month: number, lat: number, countryCode: string) {
   const northernSummer = month >= 5 && month <= 10
   // Indonesia's monsoon calendar is shared across the equator.
-  if (countryCode === 'ID') return northernSummer ? 'Dry season' : 'Rainy season'
-  if (Math.abs(lat) < 5) return 'Tropical, no main season'
-  return northernSummer === lat > 0 ? 'Rainy season' : 'Dry season'
+  if (countryCode === 'ID') return northernSummer ? 'dry' : 'rainy'
+  if (Math.abs(lat) < 5) return 'tropical'
+  return northernSummer === lat > 0 ? 'rainy' : 'dry'
 }
 
 /** `ms` is the end of the day, so an equinox or solstice counts from the day it happens. */

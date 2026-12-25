@@ -75,8 +75,9 @@ export const moonElongation = (ms: number) => mod(moonEcliptic(ms).longitude - s
 /** Lit share of the disc, 0-1. */
 export const illumination = (elongation: number) => (1 - Math.cos(elongation * rad)) / 2
 
-const PRINCIPAL = ['New moon', 'First quarter (half moon)', 'Full moon', 'Last quarter (half moon)'] as const
-const BETWEEN = ['Waxing crescent', 'Waxing gibbous', 'Waning gibbous', 'Waning crescent'] as const
+const PRINCIPAL = ['newMoon', 'firstQuarter', 'fullMoon', 'lastQuarter'] as const
+const BETWEEN = ['waxingCrescent', 'waxingGibbous', 'waningGibbous', 'waningCrescent'] as const
+export type MoonPhase = (typeof PRINCIPAL | typeof BETWEEN)[number]
 
 /** The phase for a whole day: a principal phase on the day it happens, otherwise the stretch between. */
 export function moonOfDay(start: number, end: number) {
@@ -85,7 +86,7 @@ export function moonOfDay(start: number, end: number) {
   const quarter = Math.floor(b / 90)
   const principal = quarter > Math.floor(a / 90)
   return {
-    name: principal ? PRINCIPAL[quarter % 4]! : BETWEEN[Math.floor(a / 90) % 4]!,
+    phase: principal ? PRINCIPAL[quarter % 4]! : BETWEEN[Math.floor(a / 90) % 4]!,
     principal,
     /** For drawing: exact on principal days, else the middle of the day. */
     elongation: principal ? (quarter % 4) * 90 : mod((a + b) / 2, 360),

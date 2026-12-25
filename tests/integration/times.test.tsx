@@ -139,11 +139,11 @@ describe('settings', () => {
     expect(sky()).toBeUndefined()
   })
 
-  test('reset brings back the defaults but keeps the location', async () => {
-    const user = await renderApp({ settings: { madhab: 'jafari', hour12: true, theme: 'dark', hijriOffset: 2 } })
-    const dialog = await open(user)
-    await user.click(dialog.getByRole('button', { name: 'Reset all settings' }))
-    expect(saved()).toMatchObject({ madhab: 'shafii', hour12: false, theme: 'system', hijriOffset: 0 })
+  test('reset brings back the defaults but keeps the location and language', async () => {
+    const user = await renderApp({ settings: { madhab: 'jafari', hour12: true, theme: 'dark', hijriOffset: 2, language: 'id' } })
+    await user.click(screen.getByRole('button', { name: 'Pengaturan' }))
+    await user.click(screen.getByRole('button', { name: 'Atur ulang semua pengaturan' }))
+    expect(saved()).toMatchObject({ language: 'id', madhab: 'shafii', hour12: false, theme: 'system', hijriOffset: 0 })
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Jakarta')
   })
 

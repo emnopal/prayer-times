@@ -1,16 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import type { City, CustomPlace } from '../lib/cities.ts'
 import { useCities, useCitySearch } from '../queries.ts'
+import { rich, useText } from '../text.tsx'
 import { CoordinatesForm } from './CoordinatesForm.tsx'
 import { Dialog } from './Dialog.tsx'
 import { Field, Segments } from './ui.tsx'
 
-const number = new Intl.NumberFormat('en')
 type Mode = 'list' | 'coordinates'
-const MODES: { id: Mode; label: string }[] = [
-  { id: 'list', label: 'Find a city' },
-  { id: 'coordinates', label: 'Enter coordinates' },
-]
 
 interface Props {
   current: City
@@ -22,13 +18,20 @@ interface Props {
 }
 
 export function LocationDialog({ current, isCustom, customPlace, onPick, onCustom, onClose }: Props) {
+  const { t, country } = useText()
   const [mode, setMode] = useState<Mode>(isCustom ? 'coordinates' : 'list')
+  const modes: { id: Mode; label: string }[] = [
+    { id: 'list', label: t.location.findCity },
+    { id: 'coordinates', label: t.location.enterCoordinates },
+  ]
   return (
     <Dialog
-      title="Change location" onClose={onClose}
-      note={<>Now showing <strong className="font-semibold text-base-content">{current.name}</strong>, {current.country}</>}
+      title={t.app.changeLocation} onClose={onClose}
+      note={rich(t.location.nowShowing, {
+        city: <strong className="font-semibold text-base-content">{current.name}</strong>, country: country(current),
+      })}
     >
-      <div className="mb-6"><Segments label="How to choose" options={MODES} value={mode} onChange={setMode} /></div>
+      <div className="mb-6"><Segments label={t.location.howToChoose} options={modes} value={mode} onChange={setMode} /></div>
       {mode === 'list'
         ? <CityList current={current} onPick={onPick} onNoMatch={() => setMode('coordinates')} />
         : <CoordinatesForm initial={customPlace} onSubmit={onCustom} />}
@@ -37,10 +40,12 @@ export function LocationDialog({ current, isCustom, customPlace, onPick, onCusto
 }
 
 function CityList({ current, onPick, onNoMatch }: { current: City; onPick: (c: City) => void; onNoMatch: () => void }) {
+  const text = useText()
+  const { t, fill, number, area, country } = text
   const [term, setTerm] = useState('')
   const [active, setActive] = useState(0)
   const total = useCities().data?.length ?? 0
-  const { data: results = [], isPending, isError } = useCitySearch(term.trim() || current.country)
+  const { data: results = [], isPending, isError } = useCitySearch(term.trim() || current.country, text)
   const list = useRef<HTMLUListElement>(null)
   const index = Math.min(active, results.length - 1)
 
@@ -52,7 +57,7 @@ function CityList({ current, onPick, onNoMatch }: { current: City; onPick: (c: C
 
   return (
     <>
-      <Field label="City, region or country" hint={`Searches ${number.format(total)} cities stored in the app.`}>
+      <Field label={t.location.search} hint={fill(t.location.searchHint, { count: number(total, 0, true) })}>
         <input
           className="input w-full border-neutral text-base"
           data-autofocus
@@ -71,8 +76,8 @@ function CityList({ current, onPick, onNoMatch }: { current: City; onPick: (c: C
           }}
         />
       </Field>
-      {results.length > 0 && <h3 className="mt-6 mb-2">{term.trim() ? 'Matching cities' : `Cities in ${current.country}`}</h3>}
-      <ul id="city-results" className="-mx-3 h-[min(22rem,42dvh)] overflow-y-auto empty:hidden" role="listbox" aria-label="Cities" ref={list}>
+      {results.length > 0 && <h3 className="mt-6 mb-2">{term.trim() ? t.location.matching : fill(t.location.citiesIn, { country: country(current) })}</h3>}
+      <ul id="city-results" className="-mx-3 h-[min(22rem,42dvh)] overflow-y-auto empty:hidden" role="listbox" aria-label={t.location.cities} ref={list}>
         {results.map((c, i) => (
           // The search field handles the keys for this list.
           // oxlint-disable-next-line jsx-a11y/click-events-have-key-events
@@ -87,20 +92,20 @@ function CityList({ current, onPick, onNoMatch }: { current: City; onPick: (c: C
           >
             <span>
               <strong className="font-semibold">{c.name}</strong>
-              <small className="block text-sm opacity-80">{[c.region !== c.name && c.region, c.country].filter(Boolean).join(', ')}</small>
+              <small className="block text-sm opacity-80">{area(c)}</small>
             </span>
-            {c.id === current.id && <small className="text-sm whitespace-nowrap">Now showing</small>}
+            {c.id === current.id && <small className="text-sm whitespace-nowrap">{t.location.current}</small>}
           </li>
         ))}
       </ul>
       {results.length === 0 && (
         <div className="mt-6 grid justify-items-start gap-4">
           <p role="status">
-            {isPending ? 'Searching the city list…'
-              : isError ? 'The search failed. Reload the page, or enter coordinates instead.'
-              : `No city matches “${term}”. Try a larger city nearby, or enter coordinates instead.`}
+            {isPending ? t.location.searching
+              : isError ? t.location.searchFailed
+              : fill(t.location.noMatch, { term })}
           </p>
-          {!isPending && <button className="btn btn-outline" onClick={onNoMatch}>Enter coordinates</button>}
+          {!isPending && <button className="btn btn-outline" onClick={onNoMatch}>{t.location.enterCoordinates}</button>}
         </div>
       )}
     </>

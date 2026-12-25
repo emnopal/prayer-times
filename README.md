@@ -57,9 +57,21 @@ The command `bun install` sets up the hooks.
 
 If you change the code, obey the rules in [AGENTS.md](AGENTS.md). They are for people and for AI agents.
 
+## Change the language
+
+1. Open **Settings**.
+2. Select a language in **Language**.
+
+The app has English, Indonesian, Malay, Arabic, Persian and Turkish. English is the default. Arabic and Persian go from
+right to left and have their own digits. The names of cities and regions are always in Latin letters, because the city
+list does not contain other names. You can search for a country in the language of the app or in English.
+
+All the text is in one file for each language. To correct a translation or to add a language, read
+[Translations](src/locales/README.md). It is not necessary to know how to program.
+
 ## Change the settings
 
-Open **Settings** to change the madhab, the calculation method, the dates, the theme or the clock.
+Open **Settings** to change the language, the madhab, the calculation method, the dates, the theme or the clock.
 
 If the times are different from the times of your mosque, do these steps:
 
@@ -83,8 +95,8 @@ These are the themes:
 2. Select the calendar, the month and the year.
 3. Select **Export CSV**.
 
-The browser saves a CSV file. You can open it in Excel, Google Sheets or LibreOffice. The file uses your location and your
-settings.
+The browser saves a CSV file. You can open it in Excel, Google Sheets or LibreOffice. The file uses your location, your
+language and your settings. The digits are always Latin, because a spreadsheet cannot calculate with other digits.
 
 ## How the app calculates
 
@@ -164,6 +176,8 @@ shows a message when it does this.
 | City list | `src/data/cities.json` |
 | Queries (TanStack Query) | `src/queries.ts` |
 | Settings | `src/settings.ts` |
+| Text in each language | `src/locales/` |
+| Language choice, numbers, dates and names | `src/text.tsx` |
 | CSV export | `src/lib/csv.ts` |
 | Sky colours for the sun chart and the Sun theme | `src/lib/sky.ts` |
 | Colours and themes (Tailwind CSS and daisyUI) | `src/styles.css` |

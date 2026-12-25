@@ -1,22 +1,24 @@
 import { expect, test } from 'bun:test'
 import { toJdn } from '../../src/lib/calendars.ts'
 import { loadCities } from '../../src/lib/cities.ts'
-import { LABELS } from '../../src/labels.ts'
-import { METHODS, METHOD_IDS, type Method } from '../../src/lib/methods.ts'
+import { METHODS, METHOD_IDS, type Method, type MethodId } from '../../src/lib/methods.ts'
 import { PRAYERS, prayerTimes } from '../../src/lib/prayer.ts'
 import { formatTime } from '../../src/lib/timezone.ts'
+import { textFor } from '../../src/text.tsx'
 
 const folder = new URL('../../docs/math/', import.meta.url)
 const page = (name: string) => Bun.file(new URL(name, folder)).text()
 
 test('the method table in docs/math has the values that the app uses', async () => {
-  const row = (m: Method) => {
+  const { t } = textFor('en')
+  const row = (id: MethodId) => {
+    const m: Method = METHODS[id]
     const isha = typeof m.isha === 'number' ? `${m.isha}°` : `${m.isha.minutes} min${m.isha.ramadan ? ` (Ramadan: ${m.isha.ramadan} min)` : ''}`
-    const margins = PRAYERS.filter((p) => m.margins?.[p]).map((p) => `${LABELS[p].en} ${m.margins![p]! > 0 ? '+' : ''}${m.margins![p]}`)
-    return `| ${m.name} | ${m.fajr}° | ${isha} | ${m.maghrib ? `${m.maghrib}°` : 'Sunset'} | ${margins.join(', ') || 'None'} |`
+    const margins = PRAYERS.filter((p) => m.margins?.[p]).map((p) => `${t.prayers[p]} ${m.margins![p]! > 0 ? '+' : ''}${m.margins![p]}`)
+    return `| ${t.methodNames[id]} | ${m.fajr}° | ${isha} | ${m.maghrib ? `${m.maghrib}°` : 'Sunset'} | ${margins.join(', ') || 'None'} |`
   }
   const table = (await page('prayer-times.md')).split('\n').filter((line) => /^\| .* \| [\d.]+° \| /.test(line) && !/^\| (Fajr|Sunrise|Asr|Sunset|Isha) /.test(line))
-  expect(table).toEqual(METHOD_IDS.map((id) => row(METHODS[id])))
+  expect(table).toEqual(METHOD_IDS.map(row))
 })
 
 test('the Jakarta example in docs/math has the times that the app gives', async () => {

@@ -6,6 +6,8 @@ export interface City extends Place {
   id: number
   name: string
   region: string
+  /** For the user's own coordinates: the nearest listed city, in place of a region. */
+  near?: string
   country: string
   countryCode: string
   population: number
@@ -45,18 +47,28 @@ export async function loadCities(): Promise<City[]> {
   return decodeCities(raw as unknown as RawData)
 }
 
-/** `cities` is ordered by population, so within each rank bigger cities come first. */
-export function searchCities(cities: City[], query: string, limit = 40): City[] {
+/**
+ * `cities` is ordered by population, so within each rank bigger cities come first. `countryName` gives
+ * a country in the user's language, which then finds its cities as the English name does.
+ */
+export function searchCities(cities: City[], query: string, limit = 40, countryName?: (c: City) => string): City[] {
   const q = fold(query).replace(/,/g, ' ').replace(/\s+/g, ' ').trim()
   if (!q) return cities.slice(0, limit)
   const words = q.split(' ')
+  const local = new Map<string, string>()
+  const inCountry = (c: City, word: string) => {
+    if (!countryName) return false
+    let name = local.get(c.countryCode)
+    if (name === undefined) local.set(c.countryCode, (name = fold(countryName(c))))
+    return name.includes(word)
+  }
   const ranked: City[][] = [[], [], [], [], []]
   for (const c of cities) {
     let rank: number
     if (c.foldedName === q || c.aliases.includes(q)) rank = 0
     else if (c.foldedName.startsWith(q)) rank = 1
     else if (c.aliases.some((a) => a.startsWith(q))) rank = 2
-    else if (words.every((w) => c.foldedName.includes(w) || c.where.includes(w) || c.aliases.some((a) => a.startsWith(w))))
+    else if (words.every((w) => c.foldedName.includes(w) || c.where.includes(w) || inCountry(c, w) || c.aliases.some((a) => a.startsWith(w))))
       rank = c.foldedName.startsWith(words[0]!) ? 1 : 3
     else if (c.foldedName.includes(q)) rank = 4
     else continue
@@ -84,7 +96,7 @@ export interface CustomPlace extends Place {
 export function customCity(cities: City[], place: CustomPlace): City {
   const { city } = nearestCity(cities, place.lat, place.lon)
   return {
-    ...place, id: 0, region: `near ${city.name}`, country: city.country, countryCode: city.countryCode,
+    ...place, id: 0, region: '', near: city.name, country: city.country, countryCode: city.countryCode,
     population: 0, foldedName: '', aliases: [], where: '',
   }
 }

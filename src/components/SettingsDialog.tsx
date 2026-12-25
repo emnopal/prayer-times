@@ -1,11 +1,11 @@
 import { useState, type ReactNode } from 'react'
-import { LABELS, prayerLabel } from '../labels.ts'
 import type { City } from '../lib/cities.ts'
-import { MADHABS, METHODS, METHOD_GROUPS, METHOD_IDS, describeMethod, usualMethod, type Madhab } from '../lib/methods.ts'
+import { MADHABS, METHODS, METHOD_GROUPS, METHOD_IDS, usualMethod, type Madhab } from '../lib/methods.ts'
 import { PRAYERS } from '../lib/prayer.ts'
-import { formatTime, localTime } from '../lib/timezone.ts'
+import { localTime } from '../lib/timezone.ts'
 import { usePrayerDays } from '../queries.ts'
 import { DEFAULTS, calcOptions, resolveMethod, type Settings } from '../settings.ts'
+import { LANGUAGES, MESSAGES, useText, type Language } from '../text.tsx'
 import { Dialog } from './Dialog.tsx'
 import { NumberField } from './NumberField.tsx'
 import { useNow } from './Today.tsx'
@@ -18,60 +18,71 @@ interface Props {
   onClose: () => void
 }
 
-const THEMES: { id: Settings['theme']; label: string }[] = [
-  { id: 'system', label: 'Device' },
-  { id: 'sun', label: 'Sun' },
-  { id: 'light', label: 'Light' },
-  { id: 'dark', label: 'Dark' },
-  { id: 'amoled', label: 'AMOLED' },
-]
-const CLOCKS: { id: '24' | '12'; label: string }[] = [
-  { id: '24', label: '18:30' },
-  { id: '12', label: '6:30 PM' },
-]
+const THEMES = { system: 'themeSystem', sun: 'themeSun', light: 'themeLight', dark: 'themeDark', amoled: 'themeAmoled' } as const
+/** 18:30, the example for the two clocks. */
+const HALF_PAST_SIX = 18.5 * 3_600_000
 const DAY_SHIFTS = [
-  { days: -2, label: '2 days earlier' },
-  { days: -1, label: '1 day earlier' },
-  { days: 0, label: 'No change' },
-  { days: 1, label: '1 day later' },
-  { days: 2, label: '2 days later' },
-]
+  { days: -2, name: 'twoEarlier' },
+  { days: -1, name: 'oneEarlier' },
+  { days: 0, name: 'noChange' },
+  { days: 1, name: 'oneLater' },
+  { days: 2, name: 'twoLater' },
+] as const
 
 export function SettingsDialog({ settings: s, update, city, onClose }: Props) {
+  const text = useText()
+  const { t, fill, time } = text
+  const say = t.settings
   const method = resolveMethod(s, city.countryCode)
   // Decided once, so the section doesn't close while it is being edited.
   const [startOpen] = useState(!s.useElevation || s.highLatitude !== DEFAULTS.highLatitude || Object.values(s.adjust).some(Boolean))
   return (
-    <Dialog title="Settings" note="Changes save right away." onClose={onClose} footer={<Preview settings={s} city={city} />}>
+    <Dialog title={t.app.settings} note={say.savedNote} onClose={onClose} footer={<Preview settings={s} city={city} />}>
       <div className="grid gap-8">
-        <Group title="Prayer times">
-          <Field label="Madhab" hint={MADHABS[s.madhab].effect}>
+        <Group title={say.display}>
+          <Field label={text.language === 'en' ? say.language : `${say.language} (Language)`}>
+            <select className={SELECT} value={s.language} onChange={(e) => update({ language: e.target.value as Language })}>
+              {LANGUAGES.map((id) => <option key={id} value={id} lang={id}>{MESSAGES[id].language.name}</option>)}
+            </select>
+          </Field>
+          <Choice
+            label={say.theme} hint={fill(say.themeHint, { city: city.name })}
+            options={(Object.keys(THEMES) as Settings['theme'][]).map((id) => ({ id, label: say[THEMES[id]] }))} value={s.theme} onChange={(theme) => update({ theme })}
+          />
+          <Choice
+            label={say.clock} options={[{ id: '24', label: time(HALF_PAST_SIX, 'UTC', false) }, { id: '12', label: time(HALF_PAST_SIX, 'UTC', true) }]}
+            value={s.hour12 ? '12' : '24'} onChange={(c) => update({ hour12: c === '12' })}
+          />
+        </Group>
+
+        <Group title={say.prayerTimes}>
+          <Field label={say.madhab} hint={t.madhabEffects[s.madhab]}>
             <select className={SELECT} value={s.madhab} onChange={(e) => update({ madhab: e.target.value as Madhab })}>
-              {Object.entries(MADHABS).map(([id, m]) => <option key={id} value={id}>{m.name}</option>)}
+              {MADHABS.map((id) => <option key={id} value={id}>{t.madhabs[id]}</option>)}
             </select>
           </Field>
           <Field
-            label="Calculation method"
-            hint={`${s.method === 'auto' ? 'The usual choice for your country and madhab. ' : ''}How far the sun is below the horizon: ${describeMethod(method)}.`}
+            label={say.method}
+            hint={`${s.method === 'auto' ? `${say.methodUsual} ` : ''}${fill(say.methodAngles, { angles: text.angles(method) })}`}
           >
             <select className={SELECT} value={s.method} onChange={(e) => update({ method: e.target.value as Settings['method'] })}>
-              <option value="auto">Automatic: {METHODS[usualMethod(city.countryCode, s.madhab)].name}</option>
+              <option value="auto">{fill(say.methodAutomatic, { method: t.methodNames[usualMethod(city.countryCode, s.madhab)] })}</option>
               {METHOD_GROUPS.map((g) => (
-                <optgroup key={g} label={g}>
-                  {METHOD_IDS.filter((id) => METHODS[id].group === g).map((id) => <option key={id} value={id}>{METHODS[id].name}</option>)}
+                <optgroup key={g} label={t.methodGroups[g]}>
+                  {METHOD_IDS.filter((id) => METHODS[id].group === g).map((id) => <option key={id} value={id}>{t.methodNames[id]}</option>)}
                 </optgroup>
               ))}
-              <option value="custom">Your own angles</option>
+              <option value="custom">{t.methodNames.custom}</option>
             </select>
           </Field>
           {s.method === 'custom' && (
             <fieldset>
-              <legend className="font-semibold">Your own angles</legend>
-              <p className="mb-2 text-sm text-muted">How far the sun is below the horizon, from 5 to 25 degrees.</p>
+              <legend className="font-semibold">{t.methodNames.custom}</legend>
+              <p className="mb-2 text-sm text-muted">{fill(say.customAnglesHint, { min: 5, max: 25 })}</p>
               <div className="grid grid-cols-2 gap-4">
                 {(['fajr', 'isha'] as const).map((k) => (
                   <NumberField
-                    key={k} label={LABELS[k].en} value={s.customAngles[k]} min={5} max={25} decimals={1}
+                    key={k} label={t.prayers[k]} value={s.customAngles[k]} min={5} max={25} decimals={1}
                     onCommit={(n) => update({ customAngles: { ...s.customAngles, [k]: n } })}
                   />
                 ))}
@@ -81,77 +92,69 @@ export function SettingsDialog({ settings: s, update, city, onClose }: Props) {
           {/* Most people never need these, so they start closed unless one is in use. */}
           <details open={startOpen} className="group rounded-field border border-neutral">
             <summary className="flex min-h-control items-center rounded-field px-4 py-2 font-semibold hover:bg-base-300 active:underline">
-              <span className="mr-auto">Times differ from your mosque?</span>
+              <span className="me-auto">{say.differ}</span>
               <svg className="size-3 flex-none group-open:rotate-180" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 3.5 6 8.5 11 3.5" className="fill-none stroke-current" strokeWidth={2} /></svg>
             </summary>
             <div className="grid gap-6 px-4 pt-3 pb-5">
               <fieldset>
-                <legend className="font-semibold">Minutes to add</legend>
-                <p className="mb-2 text-sm text-muted">Use a minus sign to make a prayer earlier, for example -2.</p>
+                <legend className="font-semibold">{say.minutesToAdd}</legend>
+                <p className="mb-2 text-sm text-muted">{fill(say.minutesHint, { example: -2 })}</p>
                 <div className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
                   {PRAYERS.map((p) => (
                     <NumberField
-                      key={p} label={LABELS[p].en} value={s.adjust[p] ?? 0} min={-60} max={60}
+                      key={p} label={t.prayers[p]} value={s.adjust[p] ?? 0} min={-60} max={60}
                       onCommit={(n) => update({ adjust: { ...s.adjust, [p]: n } })}
                     />
                   ))}
                 </div>
               </fieldset>
               <Check
-                label="Allow for elevation"
+                label={say.elevation}
                 hint={method.coversElevation
-                  ? 'This method already allows for elevation, so nothing is added.'
-                  : `From high up, the sun rises a little earlier and sets a little later. ${city.name} is ${city.elevation} m above sea level. Turn this off on a plateau or in a valley, or if your mosque ignores elevation.`}
+                  ? say.elevationCovered
+                  : fill(say.elevationHint, { city: city.name, metres: city.elevation })}
                 checked={s.useElevation} onChange={(useElevation) => update({ useElevation })}
               />
-              <Field label="Fajr and Isha on very short nights" hint="Only matters far from the equator, where summer nights may not get fully dark.">
+              <Field label={say.shortNights} hint={say.shortNightsHint}>
                 <select className={SELECT} value={s.highLatitude} onChange={(e) => update({ highLatitude: e.target.value as Settings['highLatitude'] })}>
-                  <option value="angle">Share of the night, by angle</option>
-                  <option value="seventh">One seventh of the night</option>
-                  <option value="middle">Middle of the night</option>
+                  <option value="angle">{say.nightAngle}</option>
+                  <option value="seventh">{say.nightSeventh}</option>
+                  <option value="middle">{say.nightMiddle}</option>
                 </select>
               </Field>
             </div>
           </details>
         </Group>
 
-        <Group title="Dates">
-          <Field label="Hijri calendar">
+        <Group title={say.dates}>
+          <Field label={say.hijriCalendar}>
             <select className={SELECT} value={s.hijriVariant} onChange={(e) => update({ hijriVariant: e.target.value as Settings['hijriVariant'] })}>
-              <option value="umalqura">Umm al-Qura, used in Saudi Arabia</option>
-              <option value="civil">Tabular, calculated by a fixed rule</option>
+              <option value="umalqura">{say.ummalqura}</option>
+              <option value="civil">{say.civil}</option>
             </select>
           </Field>
-          <Field label="Shift the Hijri date" hint="For when your local moon sighting gives a different date.">
+          <Field label={say.hijriShift} hint={say.hijriShiftHint}>
             <select className={SELECT} value={s.hijriOffset} onChange={(e) => update({ hijriOffset: Number(e.target.value) })}>
-              {DAY_SHIFTS.map((d) => <option key={d.days} value={d.days}>{d.label}</option>)}
+              {DAY_SHIFTS.map((d) => <option key={d.days} value={d.days}>{say[d.name]}</option>)}
             </select>
           </Field>
           <Check
-            label="Start the new Hijri day at Maghrib" hint="When off, it starts at midnight."
+            label={say.hijriAtMaghrib} hint={say.hijriAtMaghribHint}
             checked={s.hijriAtMaghrib} onChange={(hijriAtMaghrib) => update({ hijriAtMaghrib })}
           />
-          <Field label="Seasons" hint="Rainy and dry show the usual pattern for the tropics, not the actual weather.">
+          <Field label={say.seasons} hint={say.seasonsHint}>
             <select className={SELECT} value={s.seasons} onChange={(e) => update({ seasons: e.target.value as Settings['seasons'] })}>
-              <option value="auto">Automatic, by location</option>
-              <option value="four">Spring, summer, autumn, winter</option>
-              <option value="tropical">Rainy and dry</option>
+              <option value="auto">{say.seasonsAuto}</option>
+              <option value="four">{say.seasonsFour}</option>
+              <option value="tropical">{say.seasonsTropical}</option>
             </select>
           </Field>
         </Group>
 
-        <Group title="Display">
-          <Choice
-            label="Theme" hint={`Sun uses the colour of the sky over ${city.name} now, as in the sun chart. It changes through the day.`}
-            options={THEMES} value={s.theme} onChange={(theme) => update({ theme })}
-          />
-          <Choice label="Clock" options={CLOCKS} value={s.hour12 ? '12' : '24'} onChange={(c) => update({ hour12: c === '12' })} />
-        </Group>
-
-        <Group title="Start over">
+        <Group title={say.startOver}>
           <div className="grid justify-items-start gap-2">
-            <button className="btn btn-outline" onClick={() => update({ ...DEFAULTS, cityId: s.cityId, customPlace: s.customPlace, useCustomPlace: s.useCustomPlace })}>Reset all settings</button>
-            <p className="text-sm text-muted">Your location stays as it is.</p>
+            <button className="btn btn-outline" onClick={() => update({ ...DEFAULTS, language: s.language, cityId: s.cityId, customPlace: s.customPlace, useCustomPlace: s.useCustomPlace })}>{say.reset}</button>
+            <p className="text-sm text-muted">{say.resetHint}</p>
           </div>
         </Group>
       </div>
@@ -171,17 +174,18 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 
 /** Today's times under the current settings, so each change shows what it does. */
 function Preview({ settings, city }: { settings: Settings; city: City }) {
+  const { t, fill, prayer, time } = useText()
   const { jdn } = localTime(useNow(30_000), city.zone)
   const hijri = { variant: settings.hijriVariant, offset: settings.hijriOffset }
   const { data } = usePrayerDays(city, [jdn], calcOptions(settings, city.countryCode), hijri)
   return (
     <>
-      <p className="mb-1.5 text-sm text-muted">Today in {city.name}, with these settings</p>
+      <p className="mb-1.5 text-sm text-muted">{fill(t.settings.preview, { city: city.name })}</p>
       <dl className="flex justify-between gap-2">
         {PRAYERS.map((p) => (
           <div key={p}>
-            <dt className="text-xs sm:text-sm">{prayerLabel(p, jdn).en}</dt>
-            <dd className="min-h-[1.5em] text-sm font-semibold sm:text-lg">{data?.[0] && formatTime(data[0].times[p], city.zone, settings.hour12)}</dd>
+            <dt className="text-xs sm:text-sm">{prayer(p, jdn)}</dt>
+            <dd className="min-h-[1.5em] text-sm font-semibold sm:text-lg">{data?.[0] && time(data[0].times[p], city.zone, settings.hour12)}</dd>
           </div>
         ))}
       </dl>

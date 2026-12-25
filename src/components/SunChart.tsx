@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { prayerLabel } from '../labels.ts'
 import type { City } from '../lib/cities.ts'
 import { PRAYERS, sunAltitude, type PrayerName } from '../lib/prayer.ts'
 import { skyColour } from '../lib/sky.ts'
-import { formatTime, zonedInstant } from '../lib/timezone.ts'
+import { zonedInstant } from '../lib/timezone.ts'
+import { useText } from '../text.tsx'
 
 const HEIGHT = 220
 const STEPS = 144
@@ -20,6 +20,7 @@ interface Props {
 
 /** The sun's real altitude through the day, with each prayer at the point that defines it. */
 export function SunChart({ city, jdn, times, now, format }: Props) {
+  const { t, fill, number, prayer, time } = useText()
   const box = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(0)
   useEffect(() => {
@@ -60,7 +61,7 @@ export function SunChart({ city, jdn, times, now, format }: Props) {
       const left = morning ? px > 74 : px > width - 74
       // How far the sun lies from the dot, measured towards the label. If it would cover the text, the text goes past it.
       const ahead = sun === null ? -Infinity : middle ? Math.abs(sun.x - px) : left ? px - sun.x : sun.x - px
-      const reach = 10 + prayerLabel(p, jdn).en.length * 8.5 + SUN_RADIUS
+      const reach = 10 + prayer(p, jdn).length * 8.5 + SUN_RADIUS
       const sunNear = sun !== null && Math.abs(sun.y - py) < 20 && ahead > -SUN_RADIUS - 10 && ahead < reach
       const gap = sunNear ? Math.max(10, ahead + SUN_RADIUS + 8) : 10
       return {
@@ -79,8 +80,9 @@ export function SunChart({ city, jdn, times, now, format }: Props) {
 
   return (
     <div
-      ref={box} style={{ height: HEIGHT }} role="img"
-      aria-label={`The sun’s height through the day in ${city.name}. It is now ${Math.round(Math.abs(at(now)))} degrees ${at(now) >= 0 ? 'above' : 'below'} the horizon.`}
+      // Time runs from left to right in every language, as in the drawing.
+      ref={box} dir="ltr" style={{ height: HEIGHT }} role="img"
+      aria-label={`${fill(t.today.chart, { city: city.name })} ${fill(at(now) >= 0 ? t.today.chartAbove : t.today.chartBelow, { degrees: number(Math.abs(at(now)), 0) })}`}
     >
       {width > 0 && (
         <svg width={width} height={HEIGHT}>
@@ -92,10 +94,10 @@ export function SunChart({ city, jdn, times, now, format }: Props) {
           <rect width={width} height={HEIGHT} fill="url(#sky)" />
           <rect y={horizon} width={width} height={HEIGHT - horizon} fill="#0b1030" opacity={0.28} />
           <line x1={0} x2={width} y1={horizon} y2={horizon} stroke="#fff" strokeOpacity={0.55} />
-          {width > 520 && <text className="fill-white text-xs" x={8} y={horizon - 6}>Horizon</text>}
+          {width > 520 && <text className="fill-white text-xs" x={8} y={horizon - 6}>{t.today.horizon}</text>}
           {day.hours.filter(({ h }) => width > 520 || h % 6 === 0).map(({ h, at: ms }) => (
             <text key={h} className="fill-white text-xs" x={x(ms)} y={HEIGHT - 8} textAnchor="middle">
-              {formatTime(ms, city.zone, false)}
+              {time(ms, city.zone, false)}
             </text>
           ))}
           <path d={line} fill="none" stroke="#fff" strokeWidth={2} strokeOpacity={0.85} />
@@ -107,9 +109,9 @@ export function SunChart({ city, jdn, times, now, format }: Props) {
           )}
           {marks.map(({ p, px, py, anchor, tx, ty }) => (
             <g key={p}>
-              <title>{`${prayerLabel(p, jdn).en} ${format(times[p])}`}</title>
+              <title>{`${prayer(p, jdn)} ${format(times[p])}`}</title>
               <circle cx={px} cy={py} r={4.5} fill="#fff" stroke="#1b2146" strokeWidth={1} />
-              <text className="fill-white text-sm font-semibold" x={tx} y={labelY(p, ty)} textAnchor={anchor}>{prayerLabel(p, jdn).en}</text>
+              <text className="fill-white text-sm font-semibold" x={tx} y={labelY(p, ty)} textAnchor={anchor}>{prayer(p, jdn)}</text>
             </g>
           ))}
         </svg>

@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'bun:test'
 import raw from '../../src/data/cities.json'
-import { MADHABS, METHODS, METHOD_GROUPS, METHOD_IDS, describeMethod, usualMethod, type Madhab } from '../../src/lib/methods.ts'
+import { MADHABS, METHODS, METHOD_GROUPS, METHOD_IDS, usualMethod, type Madhab } from '../../src/lib/methods.ts'
 import { DEFAULTS, calcOptions, resolveMethod } from '../../src/settings.ts'
+import { textFor } from '../../src/text.tsx'
 
 const countryCodes = raw.countries.map((c) => c.split('|')[0]!)
 
@@ -30,9 +31,9 @@ test('every method belongs to a group that is shown', () => {
 })
 
 test('descriptions say what sets each time', () => {
-  expect(describeMethod(METHODS.mwl)).toBe('Fajr 18°, Isha 17°')
-  expect(describeMethod(METHODS.ummalqura)).toBe('Fajr 18.5°, Isha 90 min after Maghrib')
-  expect(describeMethod(METHODS.jafari)).toBe('Fajr 16°, Isha 14°, Maghrib 4°')
+  expect(textFor('en').angles(METHODS.mwl)).toBe('Fajr 18°, Isha 17°')
+  expect(textFor('en').angles(METHODS.ummalqura)).toBe('Fajr 18.5°, Isha 90 min after Maghrib')
+  expect(textFor('en').angles(METHODS.jafari)).toBe('Fajr 16°, Isha 14°, Maghrib 4°')
 })
 
 describe('settings become calculation options', () => {

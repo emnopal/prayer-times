@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { plainNumber, useText } from '../text.tsx'
 
 interface Props {
   label: string
@@ -15,9 +16,10 @@ interface Props {
  * half-typed values such as "-" are left alone. Text that isn't a number reverts.
  */
 export function NumberField({ label, value, min, max, decimals = 0, onCommit }: Props) {
+  const { digits } = useText()
   const [draft, setDraft] = useState<string | null>(null)
   function commit() {
-    const text = (draft ?? '').trim().replace('−', '-').replace(',', '.')
+    const text = plainNumber(draft ?? '')
     const n = Number(text)
     if (text !== '' && Number.isFinite(n)) onCommit(Number(Math.max(min, Math.min(max, n)).toFixed(decimals)))
     setDraft(null)
@@ -26,7 +28,7 @@ export function NumberField({ label, value, min, max, decimals = 0, onCommit }: 
     <label className="grid gap-1">
       <span>{label}</span>
       <input
-        className="input w-full border-neutral text-base" type="text" value={draft ?? String(value)}
+        className="input w-full border-neutral text-base rtl:text-right" type="text" dir="ltr" value={draft ?? digits(String(value))}
         onChange={(e) => setDraft(e.target.value)}
         onBlur={commit}
         onKeyDown={(e) => {

@@ -117,7 +117,8 @@ function crossing(noon: number, side: 1 | -1, lat: number, lon: number, altitude
 /** Refraction plus the sun's radius, plus how far the horizon dips when seen from a height. */
 export const horizonAltitude = (elevation: number) => -(0.833 + 0.0347 * Math.sqrt(Math.max(0, elevation)))
 
-const FALLBACK_LATITUDE = 48.5
+/** Where the times come from when the sun doesn't both rise and set. */
+export const FALLBACK_LATITUDE = 48.5
 const NIGHT_PORTION: Record<HighLatitudeRule, (angle: number) => number> = {
   angle: (a) => a / 60,
   seventh: () => 1 / 7,
@@ -144,7 +145,7 @@ function seasonalTwilight(noon: number, lat: number, dawn: boolean) {
 
 export function prayerTimes(place: Place, jdn: number, opts: CalcOptions, isRamadan = false): PrayerDay {
   const { method } = opts
-  const jafari = opts.madhab === 'jafari' || method.group === 'Shia (Ja’fari)'
+  const jafari = opts.madhab === 'jafari' || method.group === 'shia'
   const asrShadow = opts.madhab === 'hanafi' ? 2 : 1
   const { lon } = place
   let { lat } = place

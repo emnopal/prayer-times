@@ -4,8 +4,10 @@ import type { CustomPlace } from './lib/cities.ts'
 import { MADHABS, METHODS, METHOD_IDS, usualMethod, type Madhab, type Method, type MethodId } from './lib/methods.ts'
 import type { SeasonStyle } from './lib/season.ts'
 import type { CalcOptions, HighLatitudeRule, PrayerName } from './lib/prayer.ts'
+import { LANGUAGES, type Language } from './text.tsx'
 
 export interface Settings {
+  language: Language
   cityId: number | null
   /** The user's own coordinates, kept even while a listed city is in use. */
   customPlace: CustomPlace | null
@@ -28,6 +30,7 @@ export interface Settings {
 }
 
 export const DEFAULTS: Settings = {
+  language: 'en',
   cityId: null,
   customPlace: null,
   useCustomPlace: false,
@@ -48,7 +51,8 @@ const KEY = 'prayer-times:settings'
 
 const CHOICES: Partial<Record<keyof Settings, readonly unknown[]>> = {
   method: ['auto', 'custom', ...METHOD_IDS],
-  madhab: Object.keys(MADHABS),
+  language: LANGUAGES,
+  madhab: MADHABS,
   highLatitude: ['angle', 'seventh', 'middle'] satisfies HighLatitudeRule[],
   hijriVariant: ['umalqura', 'civil'] satisfies HijriVariant[],
   seasons: ['auto', 'four', 'tropical'] satisfies SeasonStyle[],
@@ -112,9 +116,13 @@ export function useSettings() {
   return [settings, update] as const
 }
 
+/** The method in use, once 'auto' is worked out. */
+export const methodId = (s: Settings, countryCode: string): MethodId | 'custom' =>
+  s.method === 'auto' ? usualMethod(countryCode, s.madhab) : s.method
+
 export function resolveMethod(s: Settings, countryCode: string): Method {
-  if (s.method === 'custom') return { name: 'Your own angles', ...s.customAngles }
-  return METHODS[s.method === 'auto' ? usualMethod(countryCode, s.madhab) : s.method]
+  const id = methodId(s, countryCode)
+  return id === 'custom' ? s.customAngles : METHODS[id]
 }
 
 export const calcOptions = (s: Settings, countryCode: string): CalcOptions => ({
