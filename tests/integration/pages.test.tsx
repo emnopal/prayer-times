@@ -59,7 +59,10 @@ describe('calendar', () => {
     await user.click(screen.getByRole('button', { name: 'Timetable' }))
     const table = within(await screen.findByRole('table'))
     expect(table.getAllByRole('rowheader', { name: 'Jum' })).toHaveLength(4)
-    expect(table.getByRole('columnheader', { name: 'Dhuhr / Jummah' })).toBeTruthy()
+    // One column has every day of the month, so it keeps the everyday name.
+    expect(table.getAllByRole('columnheader').map((th) => th.textContent)).toEqual([
+      'Day', 'Gregorian', 'Hijri', 'Persian', 'Imsak', 'Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha', 'Daylight', 'Moon',
+    ])
   })
 
   test('the timetable has a row for each day, and flags estimates', async () => {

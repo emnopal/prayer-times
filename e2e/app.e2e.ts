@@ -1,4 +1,5 @@
-import { expect, open, test } from './fixtures.ts'
+import { readFile } from 'node:fs/promises'
+import { expect, expectAccessible, expectNoOverflow, open, test } from './fixtures.ts'
 
 test('first visit picks a city from the device time zone', async ({ page }) => {
   await open(page)
@@ -126,6 +127,48 @@ for (const [width, height] of [[1280, 800], [390, 844]] as const)
       expect(top).toBeGreaterThanOrEqual(head.y + head.height - 1)
     }
   })
+
+for (const [width, height] of [[1280, 800], [390, 844]] as const)
+  test(`only the timetable scrolls at ${width}px, under a fixed header and beside fixed days`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await open(page, 'calendar')
+    await page.getByRole('button', { name: 'Timetable' }).click()
+    const table = page.getByRole('region', { name: 'Monthly timetable' })
+    const header = table.getByRole('columnheader', { name: 'Day', exact: true })
+    await expect(header).toBeVisible()
+    await expectAccessible(page)
+    await expectNoOverflow(page)
+    if (width > 1000) expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0)
+
+    const box = (await table.boundingBox())!
+    await table.evaluate((el) => el.scrollTo(el.scrollWidth, el.scrollHeight))
+    expect(await table.evaluate((el) => el.scrollTop)).toBeGreaterThan(0)
+    for (const fixed of [header, table.getByRole('rowheader').last()]) expect((await fixed.boundingBox())!.x).toBeCloseTo(box.x, 0)
+    expect((await header.boundingBox())!.y).toBeCloseTo(box.y, 0)
+  })
+
+test('the timetable is exported for the month, calendar and clock on the screen', async ({ page }) => {
+  await open(page, 'calendar', { hour12: true })
+  await page.getByRole('button', { name: 'Timetable' }).click()
+  const exported = async () => {
+    const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export CSV' }).click()])
+    return { name: download.suggestedFilename(), lines: (await readFile(await download.path(), 'utf8')).split('\r\n') }
+  }
+  const december = await exported()
+  expect(december.name).toBe('Prayer-times-Jakarta-December-2026.csv')
+  // The mark at the start tells Excel that this is UTF-8.
+  expect(december.lines[0]).toBe('\uFEFFDay,Gregorian,Hijri,Persian,Imsak,Fajr,Sunrise,Dhuhr,Asr,Maghrib,Isha,Daylight,Moon')
+  // A header, 31 days and the end of the last line.
+  expect(december.lines).toHaveLength(33)
+  expect(december.lines[24]).toMatch(/^Thursday,24 December 2026,15 Rajab 1448 AH,3 Dey 1405 SH,4:04 AM,4:14 AM,5:35 AM,11:55 AM,3:21 PM,6:09 PM,7:25 PM,12 h 30 min,/)
+  expect(december.lines[25]).toMatch(/^Jummah,25 December 2026,/)
+
+  await page.getByRole('button', { name: 'Persian' }).click()
+  await page.getByRole('button', { name: 'Next month' }).click()
+  const bahman = await exported()
+  expect(bahman.name).toBe('Prayer-times-Jakarta-Bahman-1405.csv')
+  expect(bahman.lines[1]).toContain(',1 Bahman 1405 SH,')
+})
 
 test('settings changed in one tab show in the other', async ({ page, context }) => {
   await open(page)

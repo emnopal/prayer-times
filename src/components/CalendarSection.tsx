@@ -6,6 +6,7 @@ import {
   type CalendarId, type HijriOptions,
 } from '../lib/calendars.ts'
 import type { City } from '../lib/cities.ts'
+import { fileName, saveFile, toCsv } from '../lib/csv.ts'
 import { moonOfDay } from '../lib/moon.ts'
 import { PRAYERS, hijriDayAt, type CalcOptions } from '../lib/prayer.ts'
 import { seasonOf, type SeasonStyle } from '../lib/season.ts'
@@ -14,7 +15,7 @@ import { usePrayerDays } from '../queries.ts'
 import { Moon } from './Moon.tsx'
 import { Status } from './Status.tsx'
 import { useNow } from './Today.tsx'
-import { Notice, Rows, Segments } from './ui.tsx'
+import { Notice, Rows, Segments, TableBox } from './ui.tsx'
 
 const CALENDARS: { id: CalendarId; label: string }[] = [
   { id: 'gregorian', label: 'Gregorian' },
@@ -52,7 +53,7 @@ export function CalendarSection({ city, calc, hijri, hour12, atMaghrib, seasons 
   const date = fromJdn(calendar, selected, hijri)
   const days = monthDays(calendar, date, hijri)
   const others = CALENDARS.filter((c) => c.id !== calendar)
-  const { data = [], isError } = usePrayerDays(city, days, calc, hijri)
+  const { data = [], isError, isPlaceholderData } = usePrayerDays(city, days, calc, hijri)
   const chosen = data.find((d) => d.jdn === selected)
   /** Unix time, in seconds, when the day starts on local clocks. */
   const unixStart = (jdn: number) => zonedInstant(jdn, 0, city.zone) / 1000
@@ -95,8 +96,23 @@ export function CalendarSection({ city, calc, hijri, hour12, atMaghrib, seasons 
 
   const selectedEvent = islamicEvent(fromJdn('hijri', selected, hijri))
 
+  /** The timetable as a CSV file, with the dates in full because a file has the room. */
+  function exportTimetable() {
+    const rows = data.map((d) => [
+      WEEKDAYS[weekdayOf(d.jdn)]!,
+      ...CALENDARS.map((c) => formatDate(c.id, fromJdn(c.id, d.jdn, hijri))),
+      time(d.imsak),
+      ...PRAYERS.map((p) => time(d.times[p])),
+      formatDuration(d.daylight),
+      moonOn(d.jdn).name,
+    ])
+    const header = ['Day', ...CALENDARS.map((c) => c.label), 'Imsak', ...PRAYERS.map((p) => LABELS[p].en), 'Daylight', 'Moon']
+    const name = fileName(['Prayer times', city.name, monthNames(calendar)[date.month - 1]!, date.year], 'csv')
+    saveFile(name, toCsv([header, ...rows]), 'text/csv')
+  }
+
   return (
-    <section className="mt-5" aria-label="Calendar">
+    <section className={`mt-5 ${view === 'timetable' ? 'flex flex-1 flex-col' : ''}`} aria-label="Calendar">
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <h2 className="mr-auto max-sm:w-full">Calendar</h2>
         <Segments label="Calendar system" options={CALENDARS} value={calendar} onChange={setCalendar} />
@@ -121,7 +137,13 @@ export function CalendarSection({ city, calc, hijri, hour12, atMaghrib, seasons 
           />
         </label>
         <button className="btn btn-outline btn-square text-xl" aria-label="Next month" disabled={days.at(-1)! >= MAX_JDN} onClick={() => step(1)}>›</button>
-        {selected !== todayJdn && <button className="btn btn-outline max-sm:col-span-full max-sm:justify-self-start" onClick={() => setPicked(null)}>Today</button>}
+        {(selected !== todayJdn || view === 'timetable') && (
+          <div className="flex gap-1.5 max-sm:col-span-full sm:gap-2.5">
+            {selected !== todayJdn && <button className="btn btn-outline" onClick={() => setPicked(null)}>Today</button>}
+            {/* While a new month is calculated, the table still has the old one. */}
+            {view === 'timetable' && <button className="btn btn-outline" disabled={data.length === 0 || isPlaceholderData} onClick={exportTimetable}>Export CSV</button>}
+          </div>
+        )}
         <p className="flex flex-wrap gap-x-4 text-sm text-muted max-sm:col-span-full sm:ml-auto">
           {others.map((o) => <span key={o.id}>{o.label}: {span(o.id)}</span>)}
         </p>
@@ -199,44 +221,43 @@ export function CalendarSection({ city, calc, hijri, hour12, atMaghrib, seasons 
           </aside>
         </div>
       ) : data.length === 0 ? <Status failed={isError} /> : (
-        <div className="overflow-x-auto rounded-box bg-base-100 focus-visible:-outline-offset-3" tabIndex={0} role="region" aria-label="Monthly timetable">
-          <table className="table table-sm whitespace-nowrap [&_:is(td,th)]:px-2 [&_tr]:text-sm">
-            <thead className="text-muted">
-              <tr>
-                <th scope="col">Day</th>
-                {CALENDARS.map((c) => <th key={c.id} scope="col">{c.label}</th>)}
-                <th scope="col">Unix, 00:00</th>
-                <th scope="col">Imsak</th>
-                {/* This column has the Dhuhr of most days and the Jummah of each Friday. */}
-                {PRAYERS.map((p) => <th key={p} scope="col">{p === 'dhuhr' ? 'Dhuhr / Jummah' : LABELS[p].en}</th>)}
-                <th scope="col">Daylight</th>
-                <th scope="col">Moon</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.map((d) => {
-                const isToday = d.jdn === todayJdn
-                return (
-                  <tr key={d.jdn} aria-current={isToday ? 'date' : undefined} className={isToday ? 'bg-accent text-accent-content' : undefined}>
-                    <th scope="row" className={isJummah(d.jdn) && !isToday ? 'text-secondary' : undefined}>{WEEKDAYS[weekdayOf(d.jdn)]!.slice(0, 3)}</th>
-                    {CALENDARS.map((c) => {
-                      const v = fromJdn(c.id, d.jdn, hijri)
-                      return <td key={c.id}>{v.day} {shortMonth(c.id, v.month)}</td>
-                    })}
-                    <td>{unixStart(d.jdn)}</td>
-                    <td>{time(d.imsak)}</td>
-                    {PRAYERS.map((p) => <td key={p}>{time(d.times[p])}</td>)}
-                    <td>{formatDuration(d.daylight)}</td>
-                    <td><MoonCell moon={moonOn(d.jdn)} south={south} /></td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
+        <>
           {data.some((d) => d.estimated) && (
-            <div className="px-3"><Notice>On some of these days the sun doesn’t both rise and set in {city.name}; those times are estimated from latitude 48.5°.</Notice></div>
+            <Notice>On some of these days the sun doesn’t both rise and set in {city.name}; those times are estimated from latitude 48.5°.</Notice>
           )}
-        </div>
+          <TableBox label="Monthly timetable">
+            <table className="table table-pin-rows table-sm whitespace-nowrap [&_:is(td,th)]:px-2 [&_tr]:text-sm">
+              <thead className="z-2 text-muted">
+                <tr>
+                  <th scope="col" className="sticky left-0 bg-base-100">Day</th>
+                  {CALENDARS.map((c) => <th key={c.id} scope="col">{c.label}</th>)}
+                  <th scope="col">Imsak</th>
+                  {PRAYERS.map((p) => <th key={p} scope="col">{LABELS[p].en}</th>)}
+                  <th scope="col">Daylight</th>
+                  <th scope="col">Moon</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.map((d) => {
+                  const isToday = d.jdn === todayJdn
+                  return (
+                    <tr key={d.jdn} aria-current={isToday ? 'date' : undefined} className={isToday ? 'bg-accent text-accent-content' : undefined}>
+                      <th scope="row" className={`sticky left-0 z-1 ${isToday ? 'bg-accent' : 'bg-base-100'} ${isJummah(d.jdn) && !isToday ? 'text-secondary' : ''}`}>{WEEKDAYS[weekdayOf(d.jdn)]!.slice(0, 3)}</th>
+                      {CALENDARS.map((c) => {
+                        const v = fromJdn(c.id, d.jdn, hijri)
+                        return <td key={c.id}>{v.day} {shortMonth(c.id, v.month)}</td>
+                      })}
+                      <td>{time(d.imsak)}</td>
+                      {PRAYERS.map((p) => <td key={p}>{time(d.times[p])}</td>)}
+                      <td>{formatDuration(d.daylight)}</td>
+                      <td><MoonCell moon={moonOn(d.jdn)} south={south} /></td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </TableBox>
+        </>
       )}
     </section>
   )

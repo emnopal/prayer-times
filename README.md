@@ -7,7 +7,8 @@ The app does all calculations in your browser. It does not have a backend. It do
 ## What the app shows
 
 - **Prayer times:** the times for today, the time to the next prayer, and the positions of the sun and the moon.
-- **Calendar:** the Gregorian, Hijri and Persian dates, with the prayer times for each day.
+- **Calendar:** the Gregorian, Hijri and Persian dates, with the prayer times for each day. The timetable
+  shows a full month.
 - **Qibla:** the direction and the distance to the Kaaba.
 - **Methods:** the times for today from 24 calculation methods.
 
@@ -76,6 +77,15 @@ These are the themes:
   at sunrise and sunset, and dark blue at night. The colour changes while the app is open.
 - **Light**, **Dark** and **AMOLED** do not change. AMOLED has a black background.
 
+## Export a timetable
+
+1. Open **Calendar** and select **Timetable**.
+2. Select the calendar, the month and the year.
+3. Select **Export CSV**.
+
+The browser saves a CSV file. You can open it in Excel, Google Sheets or LibreOffice. The file uses your location and your
+settings.
+
 ## How the app calculates
 
 This is a summary. For all the formulas, with examples and sources, read [The math in this app](docs/math/README.md).
@@ -92,7 +102,8 @@ The app uses an 18° Fajr angle for Muhammadiyah. The source is Munas Tarjih XXX
 ### Jummah
 
 The app uses the name Jummah for Friday. On this day, the app also uses the name Jummah for the Dhuhr prayer. The time
-is the usual Dhuhr time. Your mosque can start the prayer later.
+is the usual Dhuhr time. Your mosque can start the prayer later. The timetable
+shows all the days of a month in one column, thus this column always has the name Dhuhr.
 
 ### Elevation
 
@@ -153,6 +164,7 @@ shows a message when it does this.
 | City list | `src/data/cities.json` |
 | Queries (TanStack Query) | `src/queries.ts` |
 | Settings | `src/settings.ts` |
+| CSV export | `src/lib/csv.ts` |
 | Sky colours for the sun chart and the Sun theme | `src/lib/sky.ts` |
 | Colours and themes (Tailwind CSS and daisyUI) | `src/styles.css` |
 | Shared controls | `src/components/ui.tsx` |

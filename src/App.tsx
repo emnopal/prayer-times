@@ -82,11 +82,9 @@ export function App() {
   const close = () => setOpen(null)
   const shared = { city, calc, hijri, hour12: settings.hour12, atMaghrib: settings.hijriAtMaghrib, seasons: settings.seasons }
 
-  // The methods table fills what is left of the screen and scrolls by itself, so the page doesn't have to.
-  const fill = page === '#methods'
-
   return (
-    <div className={`mx-auto max-w-[65rem] px-3.5 pt-5 pb-8 sm:px-6 ${fill ? 'flex min-h-dvh flex-col' : ''}`}>
+    // With a TableBox (data-fill) on the page, the table gets the height that is left and the page doesn't scroll.
+    <div className="group/page mx-auto max-w-[65rem] px-3.5 pt-5 pb-8 has-[[data-fill]]:flex has-[[data-fill]]:min-h-dvh has-[[data-fill]]:flex-col sm:px-6">
       <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
         <div className="flex flex-wrap items-baseline gap-x-2.5 leading-tight max-sm:flex-[1_1_min-content]">
           <h1>{city.name}</h1>
@@ -110,14 +108,14 @@ export function App() {
         ))}
       </nav>
 
-      <main className={fill ? 'flex flex-1 flex-col' : undefined}>
+      <main className="has-[[data-fill]]:flex has-[[data-fill]]:flex-1 has-[[data-fill]]:flex-col">
         {page === '#times' && <Today {...shared} />}
         {page === '#calendar' && <CalendarSection key={`${city.id} ${city.zone}`} {...shared} />}
         {page === '#qibla' && <Qibla city={city} hour12={settings.hour12} />}
         {page === '#methods' && <Methods city={city} calc={calc} hijri={hijri} settings={settings} update={update} />}
       </main>
 
-      <footer className={`text-sm text-muted ${fill ? 'mt-5' : 'mt-9'}`}>
+      <footer className="mt-9 text-sm text-muted group-has-[[data-fill]]/page:mt-5">
         <p>
           Calculated on your device. Prayer times use this method: {calc.method.name}. They can differ by a few
           minutes from your mosque’s; follow your local authority where they do.
