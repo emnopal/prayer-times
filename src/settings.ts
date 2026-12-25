@@ -22,7 +22,8 @@ export interface Settings {
   /** The Hijri date changes at Maghrib rather than at midnight. */
   hijriAtMaghrib: boolean
   seasons: SeasonStyle
-  theme: 'system' | 'light' | 'dark' | 'amoled'
+  /** 'system' follows the device; 'sun' takes its colour from the sky over the chosen place. */
+  theme: 'system' | 'sun' | 'light' | 'dark' | 'amoled'
   hour12: boolean
 }
 
@@ -51,7 +52,7 @@ const CHOICES: Partial<Record<keyof Settings, readonly unknown[]>> = {
   highLatitude: ['angle', 'seventh', 'middle'] satisfies HighLatitudeRule[],
   hijriVariant: ['umalqura', 'civil'] satisfies HijriVariant[],
   seasons: ['auto', 'four', 'tropical'] satisfies SeasonStyle[],
-  theme: ['system', 'light', 'dark', 'amoled'] satisfies Settings['theme'][],
+  theme: ['system', 'sun', 'light', 'dark', 'amoled'] satisfies Settings['theme'][],
 }
 const numbers = (...values: unknown[]) => values.every(Number.isFinite)
 

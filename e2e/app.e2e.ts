@@ -66,6 +66,24 @@ test('the Device theme follows the device', async ({ page }) => {
   await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark')
 })
 
+test('the Sun theme changes colour as the sun moves, and survives a reload', async ({ page }) => {
+  await open(page)
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await page.getByRole('button', { name: 'Sun', exact: true }).click()
+  await page.keyboard.press('Escape')
+  const colour = () => page.locator('html').evaluate((el) => getComputedStyle(el).backgroundColor)
+  const day = await colour()
+  await page.clock.setFixedTime('2026-12-24T11:03:00Z')
+  await expect.poll(colour).not.toBe(day)
+  const sunset = await colour()
+  await page.clock.setFixedTime('2026-12-24T16:00:00Z')
+  await expect.poll(colour).not.toBe(sunset)
+  const night = await colour()
+  expect(night).not.toBe(day)
+  await page.reload()
+  await expect.poll(colour).toBe(night)
+})
+
 test('works without a connection once it has loaded', async ({ page, context }) => {
   await open(page)
   await context.setOffline(true)

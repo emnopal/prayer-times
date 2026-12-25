@@ -26,6 +26,9 @@ app mixes the two colours in a straight line. It does this for red, green and bl
 c = c_1 + (c_2 - c_1)\,\frac{a - a_1}{a_2 - a_1}
 ```
 
+The list is in `src/lib/sky.ts`. The Sun theme uses the same formula with the altitude of the sun at this moment. It makes
+the result darker, so that you can read the text. `src/styles.css` has the quantity of black for each part of the page.
+
 ## Sky dial
 
 The circle is the sky. The edge is the horizon and the centre is directly above you. North is at the top. For an

@@ -115,7 +115,7 @@ describe('settings', () => {
   test('theme, clock and Hijri options reach the page', async () => {
     const user = await renderApp()
     const dialog = await open(user)
-    for (const [label, value] of [['Light', 'light'], ['Dark', 'dark'], ['AMOLED', 'amoled'], ['Device', undefined]] as const) {
+    for (const [label, value] of [['Sun', 'sun'], ['Light', 'light'], ['Dark', 'dark'], ['AMOLED', 'amoled'], ['Device', undefined]] as const) {
       await user.click(dialog.getByRole('button', { name: label }))
       expect(document.documentElement.dataset.theme).toBe(value as string)
     }
@@ -123,6 +123,20 @@ describe('settings', () => {
     await waitFor(() => expect(shownTimes()[4]).toBe('6:09 PM'))
     await user.selectOptions(dialog.getByRole('combobox', { name: /^Shift the Hijri date/ }), '1')
     await waitFor(() => expect(screen.getByRole('region', { name: 'Today' }).textContent).toContain('16 Rajab 1448 AH'))
+  })
+
+  test('the Sun theme takes the sky colour of the chosen city, and other themes do not', async () => {
+    const sky = () => document.documentElement.style.getPropertyValue('--sky').match(/\d+/g)?.map(Number)
+    // The same moment is mid-morning in Jakarta and the middle of the polar night in Tromsø.
+    await renderApp({ settings: { theme: 'sun' } })
+    const [, , jakartaBlue] = sky()!
+    await renderApp({ settings: { theme: 'sun', cityId: TROMSO } })
+    const [, , tromsoBlue] = sky()!
+    expect(jakartaBlue).toBeGreaterThan(150)
+    expect(tromsoBlue).toBeLessThan(90)
+
+    await renderApp({ settings: { theme: 'dark' } })
+    expect(sky()).toBeUndefined()
   })
 
   test('reset brings back the defaults but keeps the location', async () => {

@@ -20,6 +20,7 @@ interface Props {
 
 const THEMES: { id: Settings['theme']; label: string }[] = [
   { id: 'system', label: 'Device' },
+  { id: 'sun', label: 'Sun' },
   { id: 'light', label: 'Light' },
   { id: 'dark', label: 'Dark' },
   { id: 'amoled', label: 'AMOLED' },
@@ -140,7 +141,10 @@ export function SettingsDialog({ settings: s, update, city, onClose }: Props) {
         </Group>
 
         <Group title="Display">
-          <Choice label="Theme" options={THEMES} value={s.theme} onChange={(theme) => update({ theme })} />
+          <Choice
+            label="Theme" hint={`Sun uses the colour of the sky over ${city.name} now, as in the sun chart. It changes through the day.`}
+            options={THEMES} value={s.theme} onChange={(theme) => update({ theme })}
+          />
           <Choice label="Clock" options={CLOCKS} value={s.hour12 ? '12' : '24'} onChange={(c) => update({ hour12: c === '12' })} />
         </Group>
 

@@ -35,10 +35,11 @@ export function Field({ label, hint, children }: { label: string; hint?: ReactNo
 }
 
 /** Segments with a visible label, for settings with only a few options. */
-export const Choice = <T extends string>(props: Parameters<typeof Segments<T>>[0]) => (
+export const Choice = <T extends string>({ hint, ...props }: Parameters<typeof Segments<T>>[0] & { hint?: string }) => (
   <div className="grid gap-1.5">
     <span className="font-semibold" aria-hidden="true">{props.label}</span>
     <Segments {...props} />
+    {hint && <small className="text-sm text-muted">{hint}</small>}
   </div>
 )
 

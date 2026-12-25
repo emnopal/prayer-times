@@ -6,7 +6,7 @@ export { expect }
 /** Thursday 24 December 2026, 10:00 in Jakarta. */
 export const MORNING = '2026-12-24T03:00:00Z'
 export const PAGES = ['times', 'calendar', 'qibla', 'methods'] as const
-export const THEMES = ['light', 'dark', 'amoled'] as const
+export const THEMES = ['sun', 'light', 'dark', 'amoled'] as const
 
 /**
  * Every test gets a fixed clock, and fails if the page logs an error or asks for anything

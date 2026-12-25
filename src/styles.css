@@ -2,7 +2,7 @@
 @plugin 'daisyui' { themes: false; }
 
 /*
- * One palette, three themes. Every control takes its colour from these roles:
+ * One palette, four themes. Every control takes its colour from these roles:
  *   base       night blue, from the chart's night sky
  *   primary    the ink itself, for selected and main controls
  *   secondary  terracotta, the chart's sunset: Islamic events, Jummah, warnings and errors
@@ -108,6 +108,46 @@
   --depth: 0;
   --noise: 0;
 }
+
+/*
+ * Follows the sun: --sky is the sun chart's colour for the sun's height now, set in App.tsx.
+ * The page is darkened just enough for muted text to keep 4.5:1 at sunset, the brightest sky.
+ * Panels are darker than the page here, because a lighter panel would lose that contrast.
+ */
+@plugin 'daisyui/theme' {
+  name: 'sun';
+  color-scheme: dark;
+  --color-base-100: color-mix(in oklab, var(--sky), black 35%);
+  --color-base-200: color-mix(in oklab, var(--sky), black 12%);
+  --color-base-300: color-mix(in oklab, var(--sky), black 52%);
+  --color-base-content: #ffffff;
+  --color-primary: #ffffff;
+  --color-primary-content: #10142a;
+  --color-secondary: #ffcdb4;
+  --color-secondary-content: #10142a;
+  --color-accent: #ffc766;
+  --color-accent-content: #1b2146;
+  --color-neutral: color-mix(in oklab, var(--sky), white 60%);
+  --color-neutral-content: #10142a;
+  --color-info: #ffffff;
+  --color-info-content: #10142a;
+  --color-success: #ffffff;
+  --color-success-content: #10142a;
+  --color-warning: #ffcdb4;
+  --color-warning-content: #10142a;
+  --color-error: #ffcdb4;
+  --color-error-content: #10142a;
+  --radius-selector: 0.25rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.875rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+/* The night sky, until the city list has loaded and the sun's height is known. */
+:root { --sky: rgb(27 35 80); }
 
 @theme inline {
   --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;

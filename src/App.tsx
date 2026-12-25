@@ -1,11 +1,13 @@
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { CalendarSection } from './components/CalendarSection.tsx'
 import { LocationDialog } from './components/LocationDialog.tsx'
 import { Methods } from './components/Methods.tsx'
 import { Qibla } from './components/Qibla.tsx'
 import { SettingsDialog } from './components/SettingsDialog.tsx'
 import { Today } from './components/Today.tsx'
-import { customCity, defaultCity } from './lib/cities.ts'
+import { customCity, defaultCity, type City } from './lib/cities.ts'
+import { sunAltitude } from './lib/prayer.ts'
+import { skyColour } from './lib/sky.ts'
 import { useCities } from './queries.ts'
 import { calcOptions, useSettings } from './settings.ts'
 
@@ -24,6 +26,22 @@ function usePage() {
   return (PAGES.find((p) => p.hash === hash) ?? PAGES[0]!).hash
 }
 
+/** Keeps --sky, which the Sun theme is built on, at the colour of the sky over the city now. */
+function useSkyTheme(city: City | undefined, on: boolean) {
+  useLayoutEffect(() => {
+    if (!city || !on) return
+    const { style } = document.documentElement
+    // Set directly rather than through state, so the page doesn't render again for each tick.
+    const paint = () => style.setProperty('--sky', skyColour(sunAltitude(Date.now(), city.lat, city.lon)))
+    paint()
+    const id = setInterval(paint, 1000)
+    return () => {
+      clearInterval(id)
+      style.removeProperty('--sky')
+    }
+  }, [city, on])
+}
+
 export function App() {
   const [settings, update] = useSettings()
   const [open, setOpen] = useState<'location' | 'settings' | null>(null)
@@ -36,6 +54,7 @@ export function App() {
     if (useCustomPlace && customPlace) return customCity(cities, customPlace)
     return cities.find((c) => c.id === cityId) ?? defaultCity(cities)
   }, [cities, cityId, customPlace, useCustomPlace])
+  useSkyTheme(city, settings.theme === 'sun')
 
   const pageLabel = PAGES.find((p) => p.hash === page)!.label
   useEffect(() => {

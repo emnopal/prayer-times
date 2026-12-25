@@ -1,4 +1,35 @@
+import type { Page } from '@playwright/test'
 import { PAGES, THEMES, expect, expectAccessible, expectNoOverflow, open, test } from './fixtures.ts'
+
+async function expectAccessibleDialogs(page: Page) {
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await page.getByText('Times differ from your mosque?').click()
+  await expectAccessible(page)
+  await page.getByRole('button', { name: 'Close' }).click()
+  await page.getByRole('button', { name: 'Change location' }).click()
+  await expect(page.getByRole('option').first()).toBeVisible()
+  await expectAccessible(page)
+  await page.getByRole('button', { name: 'Enter coordinates' }).click()
+  await page.getByRole('button', { name: 'Use this location' }).click()
+  await expect(page.getByRole('alert')).toHaveCount(2)
+  await expectAccessible(page)
+}
+
+// The Sun theme has other colours at other hours. THEMES covers the day, at 10:00.
+for (const [moment, time] of [['sunset', '2026-12-24T11:03:00Z'], ['dusk', '2026-12-24T11:22:00Z'], ['night', '2026-12-24T16:00:00Z']] as const) {
+  for (const hash of PAGES)
+    test(`${hash} page, sun at ${moment}: no accessibility faults`, async ({ page }) => {
+      await page.clock.setFixedTime(time)
+      await open(page, hash, { theme: 'sun' })
+      await expectAccessible(page)
+    })
+
+  test(`dialogs, sun at ${moment}: no accessibility faults`, async ({ page }) => {
+    await page.clock.setFixedTime(time)
+    await open(page, 'times', { theme: 'sun' })
+    await expectAccessibleDialogs(page)
+  })
+}
 
 for (const theme of THEMES) {
   for (const hash of PAGES)
@@ -10,17 +41,7 @@ for (const theme of THEMES) {
 
   test(`dialogs, ${theme}: no accessibility faults`, async ({ page }) => {
     await open(page, 'times', { theme })
-    await page.getByRole('button', { name: 'Settings' }).click()
-    await page.getByText('Times differ from your mosque?').click()
-    await expectAccessible(page)
-    await page.getByRole('button', { name: 'Close' }).click()
-    await page.getByRole('button', { name: 'Change location' }).click()
-    await expect(page.getByRole('option').first()).toBeVisible()
-    await expectAccessible(page)
-    await page.getByRole('button', { name: 'Enter coordinates' }).click()
-    await page.getByRole('button', { name: 'Use this location' }).click()
-    await expect(page.getByRole('alert')).toHaveCount(2)
-    await expectAccessible(page)
+    await expectAccessibleDialogs(page)
   })
 }
 

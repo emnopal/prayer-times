@@ -2,24 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { prayerLabel } from '../labels.ts'
 import type { City } from '../lib/cities.ts'
 import { PRAYERS, sunAltitude, type PrayerName } from '../lib/prayer.ts'
+import { skyColour } from '../lib/sky.ts'
 import { formatTime, zonedInstant } from '../lib/timezone.ts'
-
-/**
- * Sky colour for a given sun altitude, interpolated between these stops. The gradient is data:
- * it shows when night, twilight and day fall. Every stop is dark enough for white text (4.5:1).
- */
-const SKY: [number, number, number, number][] = [
-  [-90, 17, 22, 52], [-18, 27, 35, 80], [-10, 70, 58, 122], [-4, 140, 70, 104],
-  [0, 168, 78, 52], [5, 128, 94, 94], [14, 50, 108, 154], [40, 38, 104, 164], [90, 28, 92, 154],
-]
-function sky(altitude: number) {
-  const i = Math.max(1, SKY.findIndex((s) => s[0] >= altitude))
-  const a = SKY[i - 1]!
-  const b = SKY[i]!
-  const t = (altitude - a[0]) / (b[0] - a[0])
-  const mix = (k: 1 | 2 | 3) => Math.round(a[k] + (b[k] - a[k]) * t)
-  return `rgb(${mix(1)} ${mix(2)} ${mix(3)})`
-}
 
 const HEIGHT = 220
 const STEPS = 144
@@ -102,7 +86,7 @@ export function SunChart({ city, jdn, times, now, format }: Props) {
         <svg width={width} height={HEIGHT}>
           <defs>
             <linearGradient id="sky">
-              {day.samples.map((a, i) => <stop key={i} offset={i / STEPS} stopColor={sky(a)} />)}
+              {day.samples.map((a, i) => <stop key={i} offset={i / STEPS} stopColor={skyColour(a)} />)}
             </linearGradient>
           </defs>
           <rect width={width} height={HEIGHT} fill="url(#sky)" />

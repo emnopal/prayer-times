@@ -69,6 +69,13 @@ If the times are different from the times of your mosque, do these steps:
 
 The bottom of the window shows the new times immediately.
 
+These are the themes:
+
+- **Device** uses the light theme or the dark theme of your device.
+- **Sun** follows the sun at your location. The page has the colour of the sky from the sun chart: blue in the day, red
+  at sunrise and sunset, and dark blue at night. The colour changes while the app is open.
+- **Light**, **Dark** and **AMOLED** do not change. AMOLED has a black background.
+
 ## How the app calculates
 
 This is a summary. For all the formulas, with examples and sources, read [The math in this app](docs/math/README.md).
@@ -146,6 +153,7 @@ shows a message when it does this.
 | City list | `src/data/cities.json` |
 | Queries (TanStack Query) | `src/queries.ts` |
 | Settings | `src/settings.ts` |
+| Sky colours for the sun chart and the Sun theme | `src/lib/sky.ts` |
 | Colours and themes (Tailwind CSS and daisyUI) | `src/styles.css` |
 | Shared controls | `src/components/ui.tsx` |
 | Unit tests and integration tests | `tests/` |
