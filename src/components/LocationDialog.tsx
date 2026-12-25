@@ -3,6 +3,7 @@ import type { City, CustomPlace } from '../lib/cities.ts'
 import { useCities, useCitySearch } from '../queries.ts'
 import { rich, useText } from '../text.tsx'
 import { CoordinatesForm } from './CoordinatesForm.tsx'
+import { CurrentLocation } from './CurrentLocation.tsx'
 import { Dialog } from './Dialog.tsx'
 import { Field, Segments } from './ui.tsx'
 
@@ -31,6 +32,7 @@ export function LocationDialog({ current, isCustom, customPlace, onPick, onCusto
         city: <strong className="font-semibold text-base-content">{current.name}</strong>, country: country(current),
       })}
     >
+      <CurrentLocation onFound={onCustom} />
       <div className="mb-6"><Segments label={t.location.howToChoose} options={modes} value={mode} onChange={setMode} /></div>
       {mode === 'list'
         ? <CityList current={current} onPick={onPick} onNoMatch={() => setMode('coordinates')} />

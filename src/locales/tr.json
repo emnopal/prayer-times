@@ -239,6 +239,11 @@
   },
   "location": {
     "nowShowing": "Şu anda gösterilen: {city}, {country}",
+    "useCurrent": "Şu anki konumumu kullan",
+    "locating": "Konumunuz bulunuyor…",
+    "currentHint": "Tarayıcınız önce izin ister ve sizi bulmak için kendi çevrim içi hizmetini kullanabilir. Uygulama konumu yalnızca bu cihazda saklar.",
+    "denied": "Tarayıcı konumunuza erişime izin vermedi. Tarayıcının bu sayfaya ait ayarlarından izin verin veya aşağıdan bir şehir bulun.",
+    "unavailable": "Konumunuz bulunamadı. Cihazınızda konumun açık olduğunu kontrol edip yeniden deneyin veya aşağıdan bir şehir bulun.",
     "howToChoose": "Seçim yolu",
     "findCity": "Şehir bul",
     "enterCoordinates": "Koordinat gir",

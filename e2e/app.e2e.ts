@@ -202,3 +202,15 @@ test.describe('when the city list does not load', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Jakarta')
   })
 })
+
+test('the browser gives the current location, and a reload keeps it', async ({ page, context }) => {
+  await context.grantPermissions(['geolocation'])
+  await context.setGeolocation({ latitude: 51.5074, longitude: -0.1278 })
+  await open(page)
+  await page.getByRole('button', { name: 'Change location' }).click()
+  await page.getByRole('button', { name: 'Use my current location' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('My location')
+  await expect(page.getByRole('banner')).toContainText('United Kingdom')
+  await page.reload()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('My location')
+})

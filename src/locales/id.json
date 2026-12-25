@@ -239,6 +239,11 @@
   },
   "location": {
     "nowShowing": "Sekarang menampilkan {city}, {country}",
+    "useCurrent": "Pakai lokasi saya sekarang",
+    "locating": "Mencari lokasi Anda…",
+    "currentHint": "Browser akan meminta izin dahulu, dan bisa memakai layanan daringnya sendiri untuk menemukan Anda. Aplikasi menyimpan lokasi hanya di perangkat ini.",
+    "denied": "Browser tidak mengizinkan akses ke lokasi Anda. Izinkan di pengaturan browser untuk halaman ini, atau cari kota di bawah.",
+    "unavailable": "Lokasi Anda tidak ditemukan. Pastikan lokasi perangkat aktif lalu coba lagi, atau cari kota di bawah.",
     "howToChoose": "Cara memilih",
     "findCity": "Cari kota",
     "enterCoordinates": "Isi koordinat",

@@ -1,6 +1,6 @@
 import { renderApp, saved } from './app.tsx'
-import { screen, waitFor, within } from '@testing-library/react'
-import { afterAll, describe, expect, setSystemTime, test } from 'bun:test'
+import { act, screen, waitFor, within } from '@testing-library/react'
+import { afterAll, afterEach, describe, expect, setSystemTime, test } from 'bun:test'
 
 afterAll(() => { setSystemTime() })
 
@@ -97,5 +97,53 @@ describe('enter coordinates', () => {
     await waitFor(() => expect(place()).toBe('Null Island'))
     expect(saved().customPlace).toMatchObject({ elevation: 250, zone: 'Asia/Tokyo' })
     expect(await screen.findByText('UTC+9')).toBeTruthy()
+  })
+})
+
+describe('use my current location', () => {
+  type Answer = (found: PositionCallback, failed: PositionErrorCallback) => void
+  const original = Object.getOwnPropertyDescriptor(navigator, 'geolocation')
+  afterEach(() => {
+    if (original) Object.defineProperty(navigator, 'geolocation', original)
+    else Reflect.deleteProperty(navigator, 'geolocation')
+  })
+  async function locate(answer: Answer) {
+    Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { getCurrentPosition: answer } })
+    const opened = await openLocation()
+    await opened.user.click(opened.dialog.getByRole('button', { name: 'Use my current location' }))
+    return opened
+  }
+  const bandung = { coords: { latitude: -6.917512, longitude: 107.619134, altitude: null } } as GeolocationPosition
+  const failure = (code: number) => ({ code }) as GeolocationPositionError
+
+  test('takes the coordinates, with zone, country and elevation from the nearest city', async () => {
+    await locate((found) => found(bandung))
+    expect(place()).toBe('My location')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    const { customPlace, useCustomPlace } = saved()
+    expect(useCustomPlace).toBe(true)
+    expect(customPlace).toMatchObject({ lat: -6.9175, lon: 107.6191, zone: 'Asia/Jakarta' })
+    // Bandung lies at about 700 m.
+    expect(customPlace!.elevation).toBeWithin(600, 850)
+    expect(await screen.findByText('Kemenag, Indonesia')).toBeTruthy()
+  })
+
+  test('a refusal and a failure are explained, and the place stays', async () => {
+    const refused = await locate((_, failed) => failed(failure(1)))
+    expect(refused.dialog.getByRole('alert').textContent).toContain('didn’t allow')
+    const failed = await locate((_, fail) => fail(failure(3)))
+    expect(failed.dialog.getByRole('alert').textContent).toContain('couldn’t be found')
+    expect(place()).toBe('Jakarta')
+    expect(failed.dialog.getByRole('button', { name: 'Use my current location' })).toBeTruthy()
+  })
+
+  test('an answer after the dialog is closed changes nothing', async () => {
+    let answer = () => {}
+    const { user, dialog } = await locate((found) => { answer = () => found(bandung) })
+    expect(dialog.getByRole('button', { name: 'Finding your location…' })).toBeTruthy()
+    await user.click(dialog.getByRole('button', { name: 'Close' }))
+    act(() => answer())
+    expect(place()).toBe('Jakarta')
+    expect(saved().customPlace ?? null).toBeNull()
   })
 })

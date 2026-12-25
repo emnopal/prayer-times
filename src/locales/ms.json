@@ -239,6 +239,11 @@
   },
   "location": {
     "nowShowing": "Sekarang memaparkan {city}, {country}",
+    "useCurrent": "Guna lokasi semasa saya",
+    "locating": "Mencari lokasi anda…",
+    "currentHint": "Pelayar akan meminta kebenaran dahulu, dan boleh menggunakan perkhidmatan dalam taliannya sendiri untuk mencari anda. Aplikasi menyimpan lokasi hanya pada peranti ini.",
+    "denied": "Pelayar tidak membenarkan akses ke lokasi anda. Benarkan dalam tetapan pelayar untuk halaman ini, atau cari bandar di bawah.",
+    "unavailable": "Lokasi anda tidak ditemui. Pastikan lokasi peranti dihidupkan dan cuba lagi, atau cari bandar di bawah.",
     "howToChoose": "Cara memilih",
     "findCity": "Cari bandar",
     "enterCoordinates": "Isi koordinat",

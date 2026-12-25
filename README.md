@@ -69,6 +69,19 @@ list does not contain other names. You can search for a country in the language 
 All the text is in one file for each language. To correct a translation or to add a language, read
 [Translations](src/locales/README.md). It is not necessary to know how to program.
 
+## Use your current location
+
+1. Open **Change location**.
+2. Select **Use my current location**.
+3. Let the browser use your location.
+
+The browser finds the location, not the app. The browser can use an online service of its maker to do this. The app saves
+the location only on your device. The location does not change when you travel. Do these steps again at the new place.
+
+The browser gives a location only if the page address starts with `https://` or is `localhost`. The location replaces
+the coordinates that you entered before. The app gets the elevation, the time zone and the usual method from the nearest
+city in the list. You can change the elevation and the time zone in **Enter coordinates**.
+
 ## Change the settings
 
 Open **Settings** to change the language, the madhab, the calculation method, the dates, the theme or the clock.
