@@ -77,7 +77,6 @@ It runs these checks. You can also run each one alone while you work:
 - Keep changes small. Use the code that exists (`src/components/ui.tsx`, `src/lib`) before you add more.
 - Ask before you add a package that goes into the app.
 - Comments tell why, not what.
-- Edit the source files directly. Do not change them with a script that replaces text.
 
 ## Interface
 
