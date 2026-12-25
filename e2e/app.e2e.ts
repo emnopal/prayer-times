@@ -97,6 +97,36 @@ test('works without a connection once it has loaded', async ({ page, context }) 
   }
 })
 
+for (const [width, height] of [[1280, 800], [390, 844]] as const)
+  test(`only the methods table scrolls at ${width}px, under a fixed header and beside fixed names`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await open(page, 'methods')
+    const table = page.getByRole('region', { name: 'Times by method' })
+    const header = table.getByRole('columnheader', { name: 'Method', exact: true })
+    const last = table.getByRole('row').last()
+    const name = last.getByRole('rowheader')
+    await expect(header).toBeVisible()
+    if (width > 1000) expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0)
+
+    const box = (await table.boundingBox())!
+    const pageBefore = await page.evaluate(() => scrollY)
+    await table.evaluate((el) => el.scrollTo(el.scrollWidth, el.scrollHeight))
+    expect(await table.evaluate((el) => el.scrollTop)).toBeGreaterThan(0)
+    expect(await page.evaluate(() => scrollY)).toBe(pageBefore)
+    for (const fixed of [header, name]) expect((await fixed.boundingBox())!.x).toBeCloseTo(box.x, 0)
+    expect((await header.boundingBox())!.y).toBeCloseTo(box.y, 0)
+    await expect(last.getByRole('button')).toBeVisible()
+    // Tabbing back must not leave a button hidden under the header.
+    const uses = table.getByRole('button', { name: /^Use / })
+    await uses.last().focus()
+    for (let i = await uses.count(); i > 1; i--) {
+      await page.keyboard.press('Shift+Tab')
+      const top = (await page.locator(':focus').boundingBox())!.y
+      const head = (await header.boundingBox())!
+      expect(top).toBeGreaterThanOrEqual(head.y + head.height - 1)
+    }
+  })
+
 test('settings changed in one tab show in the other', async ({ page, context }) => {
   await open(page)
   const other = await context.newPage()
