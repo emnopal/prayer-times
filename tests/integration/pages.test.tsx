@@ -113,6 +113,16 @@ describe('methods', () => {
     expect(table.queryByRole('columnheader', { name: 'Dhuhr' })).toBeNull()
   })
 
+  test('the usual method is named above the table, not in it', async () => {
+    const user = await renderApp({ page: 'methods' })
+    const table = await screen.findByRole('table')
+    const page = screen.getByRole('region', { name: 'Methods' })
+    expect(page.textContent).toContain('Picked automatically for this country and madhab: Kemenag, Indonesia')
+    expect(table.textContent).not.toContain('Picked automatically')
+    await user.click(within(table).getByRole('button', { name: 'Use Muslim World League' }))
+    expect(page.textContent).toContain('The usual method for this country and madhab: Kemenag, Indonesia')
+  })
+
   test('choosing the usual method goes back to automatic', async () => {
     const user = await renderApp({ page: 'methods', settings: { method: 'isna' } })
     await user.click(await screen.findByRole('button', { name: 'Use Kemenag, Indonesia' }))

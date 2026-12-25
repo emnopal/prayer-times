@@ -34,7 +34,14 @@ export function Methods({ city, calc, hijri, settings, update }: Props) {
     <section className="mt-5 flex flex-1 flex-col" aria-label="Methods">
       <h2>Today in {city.name}, by every method</h2>
       <p className="mt-1 mb-3 text-muted">Pick a madhab and a method, and the whole app follows. You can also set your own angles in Settings.</p>
-      <Segments label="Madhab" options={MADHAB_OPTIONS} value={settings.madhab} onChange={(madhab) => update({ madhab })} />
+      {/* Side by side where there is room, which leaves more height for the table. */}
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5">
+        <Segments label="Madhab" options={MADHAB_OPTIONS} value={settings.madhab} onChange={(madhab) => update({ madhab })} />
+        <p className="text-muted">
+          {settings.method === 'auto' ? 'Picked automatically' : 'The usual method'} for this country and madhab:{' '}
+          <strong className="font-semibold text-base-content">{METHODS[usual].name}</strong>
+        </p>
+      </div>
       <p className="mt-2.5 mb-3.5 text-muted">{MADHABS[settings.madhab].effect}</p>
       {/* The left scroll padding is the width of the method names, which stay in place. */}
       <TableBox label="Times by method" className="scroll-pl-40 sm:scroll-pl-80">
@@ -54,7 +61,7 @@ export function Methods({ city, calc, hijri, settings, update }: Props) {
                   <tr key={d.id} aria-current={d.id === active || undefined} className={d.id === active ? 'bg-base-300' : undefined}>
                     <th scope="row" className={`sticky left-0 z-1 max-sm:min-w-38 max-sm:whitespace-normal ${d.id === active ? 'bg-base-300' : 'bg-base-100'}`}>
                       {METHODS[d.id].name}
-                      <small className="block text-xs font-normal text-muted">{describeMethod(METHODS[d.id])}{d.id === usual && '. Picked automatically for this country and madhab'}</small>
+                      <small className="block text-xs font-normal text-muted">{describeMethod(METHODS[d.id])}</small>
                     </th>
                     {PRAYERS.map((p) => <td key={p}>{formatTime(d.times[p], city.zone, settings.hour12)}</td>)}
                     <td>
