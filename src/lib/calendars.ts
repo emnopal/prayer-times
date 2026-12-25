@@ -26,6 +26,7 @@ export const MIN_JDN = HIJRI_EPOCH_JDN
 export const MAX_JDN = 2_816_787
 
 export const weekdayOf = (jdn: number) => (jdn + 1) % 7 // 0 = Sunday
+export const isJummah = (jdn: number) => weekdayOf(jdn) === 5
 export const jdnToUtcNoon = (jdn: number) => (jdn - UNIX_EPOCH_JDN) * DAY_MS + DAY_MS / 2
 
 function gregorianToJdn({ year, month, day }: YMD) {
@@ -184,7 +185,7 @@ const SHORT_MONTHS: Record<CalendarId, string[]> = {
 }
 /** AH: lunar years since the Hijra. SH: solar years since the Hijra. */
 const ERA: Record<CalendarId, string> = { gregorian: '', hijri: ' AH', persian: ' SH' }
-export const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+export const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Jummah', 'Saturday']
 export const monthNames = (calendar: CalendarId) => MONTHS[calendar]
 export const shortMonth = (calendar: CalendarId, month: number) => SHORT_MONTHS[calendar][month - 1]!
 

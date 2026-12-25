@@ -27,6 +27,18 @@ for (const width of [320, 360, 390])
     }
   })
 
+test('fits a 320px screen on Friday, when Dhuhr is called Jummah', async ({ page }) => {
+  await page.clock.setFixedTime('2026-12-25T03:00:00Z')
+  await page.setViewportSize({ width: 320, height: 740 })
+  await open(page)
+  await expect(page.getByRole('region', { name: 'Today' })).toContainText('Jummah in')
+  await expectNoOverflow(page)
+  await page.getByRole('button', { name: 'Settings' }).tap()
+  const dialog = page.getByRole('dialog', { name: 'Settings' })
+  await expect(dialog.getByText('Isha', { exact: true }).last()).toBeInViewport({ ratio: 1 })
+  await expect(dialog.getByText('Jummah')).toBeInViewport({ ratio: 1 })
+})
+
 test('a city can be picked by touch', async ({ page }) => {
   await open(page)
   await page.getByRole('button', { name: 'Change location' }).tap()

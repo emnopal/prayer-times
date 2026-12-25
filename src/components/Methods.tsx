@@ -1,5 +1,5 @@
 import { Fragment } from 'react'
-import { LABELS } from '../labels.ts'
+import { prayerLabel } from '../labels.ts'
 import type { HijriOptions } from '../lib/calendars.ts'
 import type { City } from '../lib/cities.ts'
 import { MADHABS, METHODS, METHOD_GROUPS, describeMethod, usualMethod, type Madhab, type MethodId } from '../lib/methods.ts'
@@ -41,7 +41,7 @@ export function Methods({ city, calc, hijri, settings, update }: Props) {
           <thead className="text-muted">
             <tr>
               <th scope="col">Method</th>
-              {PRAYERS.map((p) => <th key={p} scope="col">{LABELS[p].en}</th>)}
+              {PRAYERS.map((p) => <th key={p} scope="col">{prayerLabel(p, jdn).en}</th>)}
               <th scope="col">Choose</th>
             </tr>
           </thead>

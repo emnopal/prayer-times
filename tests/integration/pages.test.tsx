@@ -48,6 +48,20 @@ describe('calendar', () => {
     expect(details()).toContain('1 Ramadan 1446 AH')
   })
 
+  test('Jummah is the name of each Friday and of its Dhuhr prayer', async () => {
+    const user = await renderApp({ page: 'calendar' })
+    await waitFor(() => expect(details()).toContain('Dhuhr'))
+    await user.click(screen.getByRole('button', { name: /^Jummah Gregorian 25 December 2026/ }))
+    // The day's heading and the prayer.
+    await waitFor(() => expect(within(screen.getByRole('complementary')).getAllByText('Jummah')).toHaveLength(2))
+    expect(details()).not.toContain('Dhuhr')
+
+    await user.click(screen.getByRole('button', { name: 'Timetable' }))
+    const table = within(await screen.findByRole('table'))
+    expect(table.getAllByRole('rowheader', { name: 'Jum' })).toHaveLength(4)
+    expect(table.getByRole('columnheader', { name: 'Dhuhr / Jummah' })).toBeTruthy()
+  })
+
   test('the timetable has a row for each day, and flags estimates', async () => {
     const user = await renderApp({ page: 'calendar', settings: { cityId: TROMSO } })
     await user.click(screen.getByRole('button', { name: 'Timetable' }))
@@ -87,6 +101,13 @@ describe('methods', () => {
     await screen.findByRole('timer')
     expect(shownTimes()[3]! > '16:00').toBe(true)
     expect(screen.getByText('Muslim World League')).toBeTruthy()
+  })
+
+  test('on Friday the table says Jummah', async () => {
+    await renderApp({ page: 'methods', now: '2026-12-25T03:00:00Z' })
+    const table = within(await screen.findByRole('table'))
+    expect(table.getByRole('columnheader', { name: 'Jummah' })).toBeTruthy()
+    expect(table.queryByRole('columnheader', { name: 'Dhuhr' })).toBeNull()
   })
 
   test('choosing the usual method goes back to automatic', async () => {

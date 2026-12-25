@@ -5,7 +5,7 @@
  * One palette, three themes. Every control takes its colour from these roles:
  *   base       night blue, from the chart's night sky
  *   primary    the ink itself, for selected and main controls
- *   secondary  terracotta, the chart's sunset: Islamic events, Fridays, warnings and errors
+ *   secondary  terracotta, the chart's sunset: Islamic events, Jummah, warnings and errors
  *   accent     amber, the sun: only the sun, the next prayer and today
  */
 @plugin 'daisyui/theme' {

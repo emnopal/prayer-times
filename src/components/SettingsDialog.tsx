@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { LABELS } from '../labels.ts'
+import { LABELS, prayerLabel } from '../labels.ts'
 import type { City } from '../lib/cities.ts'
 import { MADHABS, METHODS, METHOD_GROUPS, METHOD_IDS, describeMethod, usualMethod, type Madhab } from '../lib/methods.ts'
 import { PRAYERS } from '../lib/prayer.ts'
@@ -176,7 +176,7 @@ function Preview({ settings, city }: { settings: Settings; city: City }) {
       <dl className="flex justify-between gap-2">
         {PRAYERS.map((p) => (
           <div key={p}>
-            <dt className="text-xs sm:text-sm">{LABELS[p].en}</dt>
+            <dt className="text-xs sm:text-sm">{prayerLabel(p, jdn).en}</dt>
             <dd className="min-h-[1.5em] text-sm font-semibold sm:text-lg">{data?.[0] && formatTime(data[0].times[p], city.zone, settings.hour12)}</dd>
           </div>
         ))}

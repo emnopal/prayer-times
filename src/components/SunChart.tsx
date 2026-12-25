@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { LABELS } from '../labels.ts'
+import { prayerLabel } from '../labels.ts'
 import type { City } from '../lib/cities.ts'
 import { PRAYERS, sunAltitude, type PrayerName } from '../lib/prayer.ts'
 import { formatTime, zonedInstant } from '../lib/timezone.ts'
@@ -76,7 +76,7 @@ export function SunChart({ city, jdn, times, now, format }: Props) {
       const left = morning ? px > 74 : px > width - 74
       // How far the sun lies from the dot, measured towards the label. If it would cover the text, the text goes past it.
       const ahead = sun === null ? -Infinity : middle ? Math.abs(sun.x - px) : left ? px - sun.x : sun.x - px
-      const reach = 10 + LABELS[p].en.length * 8.5 + SUN_RADIUS
+      const reach = 10 + prayerLabel(p, jdn).en.length * 8.5 + SUN_RADIUS
       const sunNear = sun !== null && Math.abs(sun.y - py) < 20 && ahead > -SUN_RADIUS - 10 && ahead < reach
       const gap = sunNear ? Math.max(10, ahead + SUN_RADIUS + 8) : 10
       return {
@@ -123,9 +123,9 @@ export function SunChart({ city, jdn, times, now, format }: Props) {
           )}
           {marks.map(({ p, px, py, anchor, tx, ty }) => (
             <g key={p}>
-              <title>{`${LABELS[p].en} ${format(times[p])}`}</title>
+              <title>{`${prayerLabel(p, jdn).en} ${format(times[p])}`}</title>
               <circle cx={px} cy={py} r={4.5} fill="#fff" stroke="#1b2146" strokeWidth={1} />
-              <text className="fill-white text-sm font-semibold" x={tx} y={labelY(p, ty)} textAnchor={anchor}>{LABELS[p].en}</text>
+              <text className="fill-white text-sm font-semibold" x={tx} y={labelY(p, ty)} textAnchor={anchor}>{prayerLabel(p, jdn).en}</text>
             </g>
           ))}
         </svg>

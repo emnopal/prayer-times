@@ -20,6 +20,26 @@ describe('prayer times page', () => {
     expect(document.title).toBe('Prayer times, Jakarta')
   })
 
+  test('on Friday the day and the Dhuhr prayer are called Jummah', async () => {
+    const user = await renderApp({ now: '2026-12-25T03:00:00Z' })
+    await screen.findByRole('timer')
+    const page = screen.getByRole('region', { name: 'Today' })
+    const names = within(page).getAllByRole('listitem').map((li) => li.querySelector('span')!.textContent)
+    expect(names).toEqual(['Fajr', 'Sunrise', 'Jummah', 'Asr', 'Maghrib', 'Isha'])
+    expect(page.textContent).toContain('Jummah in')
+    expect(page.textContent).toContain('الجمعة')
+    expect(page.textContent).not.toMatch(/Dhuhr|Friday/)
+    await user.click(screen.getByRole('button', { name: 'Settings' }))
+    const dialog = within(await screen.findByRole('dialog', { name: 'Settings' }))
+    expect(dialog.getByText('Jummah')).toBeTruthy()
+  })
+
+  test('the day before Jummah keeps Dhuhr', async () => {
+    await renderApp()
+    await screen.findByRole('timer')
+    expect(screen.getByRole('region', { name: 'Today' }).textContent).not.toContain('Jummah')
+  })
+
   test('after Maghrib the Hijri date moves on, unless that is turned off', async () => {
     const evening = '2026-12-24T13:40:00Z'
     await renderApp({ now: evening })

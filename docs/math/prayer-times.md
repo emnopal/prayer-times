@@ -15,6 +15,8 @@ Read [The sun](sun.md) first. It explains how the app finds the time when the su
 | Maghrib | At sunset, when the sun is at $a_0$, or at the Maghrib angle of the method |
 | Isha | After noon, when the sun is at $-(\text{Isha angle})$, or a fixed number of minutes after Maghrib |
 
+On Friday, the app shows Dhuhr with the name Jummah. The calculation is the same.
+
 ## Asr
 
 At noon, an object with a height of 1 has a shadow with this length:

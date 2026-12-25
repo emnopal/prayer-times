@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { LABELS } from '../labels.ts'
+import { prayerLabel } from '../labels.ts'
 import { WEEKDAYS, formatDate, fromJdn, islamicEvent, weekdayOf, type HijriOptions } from '../lib/calendars.ts'
 import type { City } from '../lib/cities.ts'
 import { illumination, moonElongation, moonOfDay, moonPosition, nextMoon, sublunarPoint } from '../lib/moon.ts'
@@ -95,7 +95,7 @@ export function Today({ city, calc, hijri, hour12, atMaghrib, seasons }: Props) 
     <section aria-label="Today">
       <div className="mt-5 mb-4 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <div>
-          <p className="text-lg">{LABELS[next.name].en} in</p>
+          <p className="text-lg">{prayerLabel(next.name, next.jdn).en} in</p>
           <p className="text-6xl leading-none font-medium tracking-tight tabular-nums" role="timer">{countdown(next.at - now)}</p>
           <p className="text-muted">at {time(next.at)}{next.at >= zonedInstant(jdn + 1, 0, city.zone) && ' tomorrow'}</p>
         </div>
@@ -134,9 +134,9 @@ export function Today({ city, calc, hijri, hour12, atMaghrib, seasons }: Props) 
                 key={p} data-next={isNext || undefined}
                 className={`grid grid-cols-[1fr_auto] items-baseline px-2 py-2 sm:px-3.5 sm:py-2.5 ${isNext ? 'bg-accent text-accent-content' : 'bg-base-100'}`}
               >
-                <span>{LABELS[p].en}</span>
+                <span>{prayerLabel(p, jdn).en}</span>
                 {/* Three across leaves no room for both names on narrow phones. */}
-                <span className={`hidden font-display text-sm min-[385px]:inline sm:text-base ${isNext ? '' : 'text-muted'}`} lang="ar" dir="rtl">{LABELS[p].ar}</span>
+                <span className={`hidden font-display text-sm min-[385px]:inline sm:text-base ${isNext ? '' : 'text-muted'}`} lang="ar" dir="rtl">{prayerLabel(p, jdn).ar}</span>
                 <time className={`col-span-full text-xl whitespace-nowrap sm:text-2xl ${p === 'sunrise' && !isNext ? 'text-muted' : 'font-semibold'}`}>{time(today.times[p])}</time>
               </li>
             )

@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { LABELS } from '../labels.ts'
+import { LABELS, prayerLabel } from '../labels.ts'
 import {
-  MAX_JDN, MIN_JDN, WEEKDAYS, addMonths, formatDate, fromJdn, islamicEvent, monthDays, monthNames, shortMonth, weekdayOf,
+  MAX_JDN, MIN_JDN, WEEKDAYS, addMonths, formatDate, fromJdn, isJummah, islamicEvent, monthDays, monthNames, shortMonth,
+  weekdayOf,
   type CalendarId, type HijriOptions,
 } from '../lib/calendars.ts'
 import type { City } from '../lib/cities.ts'
@@ -188,7 +189,7 @@ export function CalendarSection({ city, calc, hijri, hour12, atMaghrib, seasons 
               {!chosen ? <Status failed={isError} /> : (
                 <Rows
                   rows={[
-                    ...PRAYERS.map((p) => ({ label: LABELS[p].en, value: time(chosen.times[p]) })),
+                    ...PRAYERS.map((p) => ({ label: prayerLabel(p, selected).en, value: time(chosen.times[p]) })),
                     { label: 'Daylight', value: formatDuration(chosen.daylight) },
                     { label: 'Moon', value: moonOn(selected).name },
                   ]}
@@ -206,7 +207,8 @@ export function CalendarSection({ city, calc, hijri, hour12, atMaghrib, seasons 
                 {CALENDARS.map((c) => <th key={c.id} scope="col">{c.label}</th>)}
                 <th scope="col">Unix, 00:00</th>
                 <th scope="col">Imsak</th>
-                {PRAYERS.map((p) => <th key={p} scope="col">{LABELS[p].en}</th>)}
+                {/* This column has the Dhuhr of most days and the Jummah of each Friday. */}
+                {PRAYERS.map((p) => <th key={p} scope="col">{p === 'dhuhr' ? 'Dhuhr / Jummah' : LABELS[p].en}</th>)}
                 <th scope="col">Daylight</th>
                 <th scope="col">Moon</th>
               </tr>
@@ -216,7 +218,7 @@ export function CalendarSection({ city, calc, hijri, hour12, atMaghrib, seasons 
                 const isToday = d.jdn === todayJdn
                 return (
                   <tr key={d.jdn} aria-current={isToday ? 'date' : undefined} className={isToday ? 'bg-accent text-accent-content' : undefined}>
-                    <th scope="row" className={weekdayOf(d.jdn) === 5 && !isToday ? 'text-secondary' : undefined}>{WEEKDAYS[weekdayOf(d.jdn)]!.slice(0, 3)}</th>
+                    <th scope="row" className={isJummah(d.jdn) && !isToday ? 'text-secondary' : undefined}>{WEEKDAYS[weekdayOf(d.jdn)]!.slice(0, 3)}</th>
                     {CALENDARS.map((c) => {
                       const v = fromJdn(c.id, d.jdn, hijri)
                       return <td key={c.id}>{v.day} {shortMonth(c.id, v.month)}</td>

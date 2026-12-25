@@ -82,6 +82,11 @@ The Ja'fari madhab has a later Maghrib. For this madhab, the app calculates the 
 The app uses an 18° Fajr angle for Muhammadiyah. The source is Munas Tarjih XXXI (2020). The app also uses a margin of
 2 minutes. This margin is an assumption. It is the same as the Kemenag margin.
 
+### Jummah
+
+The app uses the name Jummah for Friday. On this day, the app also uses the name Jummah for the Dhuhr prayer. The time
+is the usual Dhuhr time. Your mosque can start the prayer later.
+
 ### Elevation
 
 At a high elevation, the sun rises earlier and sets later. The app uses this sun altitude, in degrees, for sunrise and
