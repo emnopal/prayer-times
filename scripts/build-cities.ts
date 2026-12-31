@@ -26,10 +26,12 @@ const adminNames = new Map(rows('admin1CodesASCII.txt').map((r) => [r[0]!, r[1]!
 
 // Sections of a city, and abandoned, historical or destroyed places.
 const SKIP = new Set(['PPLX', 'PPLH', 'PPLQ', 'PPLW', 'PPLCH'])
+// A few records are only a note that points to the right one, as "Redford DUPLICATE OF https://...".
+const DUPLICATE = /\bDUPLICATE OF\b/
 const ALIAS_MIN_POPULATION = 100_000
 
 const cities = rows('cities15000.txt')
-  .filter((r) => !SKIP.has(r[7]!) && r[17])
+  .filter((r) => !SKIP.has(r[7]!) && !DUPLICATE.test(r[1]!) && r[17])
   .map((r): CityRow => {
     const name = r[1]!
     const cc = r[8]!

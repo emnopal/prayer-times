@@ -1,6 +1,6 @@
 # Prayer times
 
-This app shows the Islamic prayer times for 31,850 cities. You can also enter your own coordinates.
+This app shows the Islamic prayer times for 31,849 cities. You can also enter your own coordinates.
 
 The app does all calculations in your browser. It does not have a backend. It does not call an API.
 

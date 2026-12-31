@@ -20,6 +20,10 @@ describe('city data', () => {
     expect(new Set(cities.map((c) => c.id)).size).toBe(cities.length)
   })
 
+  test('has no records that only point to another record', () => {
+    expect(cities.filter((c) => /duplicate of|https?:/i.test(c.name))).toEqual([])
+  })
+
   test('every time zone is known to the engine', () => {
     for (const timeZone of raw.zones) expect(() => new Intl.DateTimeFormat('en', { timeZone })).not.toThrow()
   })
