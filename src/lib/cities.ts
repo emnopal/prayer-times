@@ -190,9 +190,15 @@ const canonicalZone = (zone: string) => {
 /** A sensible first city without asking for a location: the largest in the device's time zone. */
 export function defaultCity(cities: City[]): City {
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
+  // A device can have another name for a zone. Compared once for each zone, because canonicalZone is slow.
+  const sameZone = () => {
+    const name = canonicalZone(zone)
+    return [...new Set(cities.map((c) => c.zone))].find((z) => canonicalZone(z) === name)
+  }
+  const inZone = (z?: string) => cities.find((c) => c.zone === z)
   return (
-    cities.find((c) => c.zone === zone) ??
-    cities.find((c) => canonicalZone(c.zone) === canonicalZone(zone)) ??
+    inZone(zone) ??
+    inZone(sameZone()) ??
     cities.find((c) => c.name === 'Makkah') ??
     cities[0]!
   )

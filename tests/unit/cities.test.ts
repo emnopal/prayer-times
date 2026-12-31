@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, spyOn, test } from 'bun:test'
 import raw from '../../src/data/cities.json'
 import spellings from '../../src/data/spellings.json'
 import { addSpellings, decodeCities, defaultCity, encodeCities, fold, loadCities, loadSpellings, nearestCity, searchCities } from '../../src/lib/cities.ts'
@@ -70,5 +70,9 @@ test('nearest city works across the 180° line', () => {
 test('a device time zone without a city falls back to Makkah', () => {
   // bun test runs in UTC, which no city uses.
   expect(Intl.DateTimeFormat().resolvedOptions().timeZone).toMatch(/UTC/)
+  // Each formatter is slow to make. One for each city froze the page for seconds; one for each zone is enough.
+  const formatters = spyOn(Intl, 'DateTimeFormat')
   expect(defaultCity(cities).name).toBe('Makkah')
+  expect(formatters.mock.calls.length).toBeLessThan(raw.zones.length + 5)
+  formatters.mockRestore()
 })
