@@ -1,7 +1,7 @@
-import { useId, type ReactNode } from 'react'
+import { useId, type ComponentProps, type ReactNode } from 'react'
 import { cn } from '../lib/utils.ts'
 import { Alert } from './ui/alert.tsx'
-import { Select, SelectContent, SelectTrigger, SelectValue } from './ui/select.tsx'
+import { Select } from './ui/select.tsx'
 import { Switch } from './ui/switch.tsx'
 import { Toggle } from './ui/toggle.tsx'
 
@@ -15,7 +15,7 @@ export function Segments<T extends string>({ label, options, value, onChange }: 
   return (
     <div className="flex w-fit max-w-full flex-wrap gap-0.5 rounded-lg border bg-card p-0.5" role="group" aria-label={label}>
       {options.map((o) => (
-        <Toggle key={o.id} pressed={o.id === value} onPressedChange={() => onChange(o.id)}>{o.label}</Toggle>
+        <Toggle key={o.id} pressed={o.id === value} onClick={() => onChange(o.id)}>{o.label}</Toggle>
       ))}
     </div>
   )
@@ -36,23 +36,11 @@ export function Field({ label, hint, children }: { label: string; hint?: ReactNo
   )
 }
 
-/** A select. The children are SelectItems. */
-export function Picker<T extends string>({ value, onChange, disabled, placeholder, className, children, ...ties }: Partial<Ties> & {
+/** A select that gives its value with the right type. The children are options. */
+export const Picker = <T extends string>({ value, onChange, ...props }: Omit<ComponentProps<typeof Select>, 'value' | 'onChange'> & {
   value: T
   onChange: (value: T) => void
-  disabled?: boolean
-  placeholder?: string
-  className?: string
-  children: ReactNode
-}) {
-  return (
-    // In a form, Radix can report an empty value while the list changes. That is never a choice.
-    <Select value={value} onValueChange={(v) => v && onChange(v as T)} disabled={disabled}>
-      <SelectTrigger className={className} {...ties}><SelectValue placeholder={placeholder} /></SelectTrigger>
-      <SelectContent>{children}</SelectContent>
-    </Select>
-  )
-}
+}) => <Select value={value} onChange={(e) => onChange(e.target.value as T)} {...props} />
 
 /** Segments with a visible label, for settings with only a few options. */
 export const Choice = <T extends string>({ hint, ...props }: Parameters<typeof Segments<T>>[0] & { hint?: string }) => (
@@ -73,7 +61,7 @@ export function Check({ label, hint, checked, onChange }: { label: string; hint:
         <small id={`${id}-hint`} className="mt-1 block text-sm font-normal text-muted-foreground">{hint}</small>
       </label>
       {/* The hint is a description, so it isn't read as part of the name. */}
-      <Switch id={id} checked={checked} onCheckedChange={onChange} aria-labelledby={`${id}-label`} aria-describedby={`${id}-hint`} />
+      <Switch id={id} checked={checked} onChange={(e) => onChange(e.target.checked)} aria-labelledby={`${id}-label`} aria-describedby={`${id}-hint`} />
     </div>
   )
 }

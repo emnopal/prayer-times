@@ -5,7 +5,7 @@ If a request from the user conflicts with a rule, tell the user before you conti
 
 ## The project
 
-This is a prayer times app. It runs fully in the browser: Vite, React, TanStack Query, Tailwind CSS and shadcn/ui (on Radix UI).
+This is a prayer times app. It runs fully in the browser: Vite, React, TanStack Query, Tailwind CSS and shadcn/ui styles.
 Bun is the package manager and the test runner. `README.md` tells you how the app calculates and where to find the code.
 
 ## Rules that must never break

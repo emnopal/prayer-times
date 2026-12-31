@@ -12,7 +12,6 @@ import { useNow } from './Today.tsx'
 import { Check, Choice, Field, Picker } from './controls.tsx'
 import { Button } from './ui/button.tsx'
 import { Chevron } from './ui/chevron.tsx'
-import { SelectGroup, SelectItem, SelectLabel } from './ui/select.tsx'
 
 interface Props {
   settings: Settings
@@ -46,7 +45,7 @@ export function SettingsDialog({ settings: s, update, city, onClose }: Props) {
           <Field label={text.language === 'en' ? say.language : `${say.language} (Language)`}>
             {(ties) => (
               <Picker {...ties} value={s.language} onChange={(language: Language) => update({ language })}>
-                {LANGUAGES.map((id) => <SelectItem key={id} value={id} lang={id}>{MESSAGES[id].language.name}</SelectItem>)}
+                {LANGUAGES.map((id) => <option key={id} value={id} lang={id}>{MESSAGES[id].language.name}</option>)}
               </Picker>
             )}
           </Field>
@@ -64,7 +63,7 @@ export function SettingsDialog({ settings: s, update, city, onClose }: Props) {
           <Field label={say.madhab} hint={t.madhabEffects[s.madhab]}>
             {(ties) => (
               <Picker {...ties} value={s.madhab} onChange={(madhab: Madhab) => update({ madhab })}>
-                {MADHABS.map((id) => <SelectItem key={id} value={id}>{t.madhabs[id]}</SelectItem>)}
+                {MADHABS.map((id) => <option key={id} value={id}>{t.madhabs[id]}</option>)}
               </Picker>
             )}
           </Field>
@@ -74,13 +73,12 @@ export function SettingsDialog({ settings: s, update, city, onClose }: Props) {
           >
             {(ties) => (
               <Picker {...ties} value={s.method} onChange={(id: Settings['method']) => update({ method: id })}>
-                <SelectItem value="auto">{fill(say.methodAutomatic, { method: t.methodNames[usualMethod(city.countryCode, s.madhab)] })}</SelectItem>
-                <SelectItem value="custom">{t.methodNames.custom}</SelectItem>
+                <option value="auto">{fill(say.methodAutomatic, { method: t.methodNames[usualMethod(city.countryCode, s.madhab)] })}</option>
+                <option value="custom">{t.methodNames.custom}</option>
                 {METHOD_GROUPS.map((g) => (
-                  <SelectGroup key={g}>
-                    <SelectLabel>{t.methodGroups[g]}</SelectLabel>
-                    {METHOD_IDS.filter((id) => METHODS[id].group === g).map((id) => <SelectItem key={id} value={id}>{t.methodNames[id]}</SelectItem>)}
-                  </SelectGroup>
+                  <optgroup key={g} label={t.methodGroups[g]}>
+                    {METHOD_IDS.filter((id) => METHODS[id].group === g).map((id) => <option key={id} value={id}>{t.methodNames[id]}</option>)}
+                  </optgroup>
                 ))}
               </Picker>
             )}
@@ -128,9 +126,9 @@ export function SettingsDialog({ settings: s, update, city, onClose }: Props) {
               <Field label={say.shortNights} hint={say.shortNightsHint}>
                 {(ties) => (
                   <Picker {...ties} value={s.highLatitude} onChange={(highLatitude: Settings['highLatitude']) => update({ highLatitude })}>
-                    <SelectItem value="angle">{say.nightAngle}</SelectItem>
-                    <SelectItem value="seventh">{say.nightSeventh}</SelectItem>
-                    <SelectItem value="middle">{say.nightMiddle}</SelectItem>
+                    <option value="angle">{say.nightAngle}</option>
+                    <option value="seventh">{say.nightSeventh}</option>
+                    <option value="middle">{say.nightMiddle}</option>
                   </Picker>
                 )}
               </Field>
@@ -142,15 +140,15 @@ export function SettingsDialog({ settings: s, update, city, onClose }: Props) {
           <Field label={say.hijriCalendar}>
             {(ties) => (
               <Picker {...ties} value={s.hijriVariant} onChange={(hijriVariant: Settings['hijriVariant']) => update({ hijriVariant })}>
-                <SelectItem value="umalqura">{say.ummalqura}</SelectItem>
-                <SelectItem value="civil">{say.civil}</SelectItem>
+                <option value="umalqura">{say.ummalqura}</option>
+                <option value="civil">{say.civil}</option>
               </Picker>
             )}
           </Field>
           <Field label={say.hijriShift} hint={say.hijriShiftHint}>
             {(ties) => (
               <Picker {...ties} value={String(s.hijriOffset)} onChange={(days) => update({ hijriOffset: Number(days) })}>
-                {DAY_SHIFTS.map((d) => <SelectItem key={d.days} value={String(d.days)}>{say[d.name]}</SelectItem>)}
+                {DAY_SHIFTS.map((d) => <option key={d.days} value={String(d.days)}>{say[d.name]}</option>)}
               </Picker>
             )}
           </Field>
@@ -161,9 +159,9 @@ export function SettingsDialog({ settings: s, update, city, onClose }: Props) {
           <Field label={say.seasons} hint={say.seasonsHint}>
             {(ties) => (
               <Picker {...ties} value={s.seasons} onChange={(seasons: Settings['seasons']) => update({ seasons })}>
-                <SelectItem value="auto">{say.seasonsAuto}</SelectItem>
-                <SelectItem value="four">{say.seasonsFour}</SelectItem>
-                <SelectItem value="tropical">{say.seasonsTropical}</SelectItem>
+                <option value="auto">{say.seasonsAuto}</option>
+                <option value="four">{say.seasonsFour}</option>
+                <option value="tropical">{say.seasonsTropical}</option>
               </Picker>
             )}
           </Field>

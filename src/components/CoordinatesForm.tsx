@@ -5,7 +5,6 @@ import { plainNumber, useText } from '../text.tsx'
 import { Field, Picker } from './controls.tsx'
 import { Button } from './ui/button.tsx'
 import { Input } from './ui/input.tsx'
-import { SelectItem } from './ui/select.tsx'
 
 const DEFAULT_ELEVATION = 1
 const ZONES = Intl.supportedValuesOf('timeZone')
@@ -88,8 +87,9 @@ export function CoordinatesForm({ initial, onSubmit }: { initial: CustomPlace | 
         )}
       >
         {(ties) => (
-          <Picker {...ties} value={effectiveZone} disabled={!effectiveZone} placeholder={t.location.coordinatesFirst} onChange={setZone}>
-            {zones.map((z) => <SelectItem key={z} value={z}>{z}</SelectItem>)}
+          <Picker {...ties} value={effectiveZone} disabled={!effectiveZone} onChange={setZone}>
+            {!effectiveZone && <option value="">{t.location.coordinatesFirst}</option>}
+            {zones.map((z) => <option key={z} value={z}>{z}</option>)}
           </Picker>
         )}
       </Field>

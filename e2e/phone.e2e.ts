@@ -4,7 +4,7 @@ for (const width of [320, 360, 390])
   test(`fits a ${width}px screen, with buttons big enough for a finger`, async ({ page }) => {
     await page.setViewportSize({ width, height: 740 })
     const expectBigTargets = async () => {
-      const small = await page.locator('button:not([role=switch]):visible, div:has(> [role=switch]):visible, nav a:visible, input:visible, summary:visible').evaluateAll((all) =>
+      const small = await page.locator('button:visible, div:has(> [role=switch]):visible, nav a:visible, select:visible, input:not([role=switch]):visible, summary:visible').evaluateAll((all) =>
         all.map((el) => ({ el, box: el.getBoundingClientRect() }))
           .filter(({ box }) => box.width < 43.5 || box.height < 43.5)
           .map(({ el, box }) => `${el.textContent || el.getAttribute('aria-label')} ${box.width.toFixed(1)}x${box.height.toFixed(1)}`))

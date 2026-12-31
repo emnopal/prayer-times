@@ -31,14 +31,8 @@ export async function renderApp({ settings, page = 'times', now = MORNING }: Opt
   return user
 }
 
-/** Opens a select and picks the option with this name. */
-export async function choose(user: ReturnType<typeof userEvent.setup>, box: HTMLElement, option: string) {
-  await user.click(box)
-  await user.click(await screen.findByRole('option', { name: option }))
-}
-
 export const saved = () => JSON.parse(localStorage.getItem(KEY)!) as Settings
 
-/** The six times on the Prayer times page, in order. An open dialog hides the page from screen readers, but not from view. */
+/** The six times on the Prayer times page, in order. */
 export const shownTimes = () =>
-  within(screen.getByRole('region', { name: 'Today', hidden: true })).getAllByRole('listitem', { hidden: true }).map((li) => li.querySelector('time')!.textContent)
+  within(screen.getByRole('region', { name: 'Today' })).getAllByRole('listitem').map((li) => li.querySelector('time')!.textContent)

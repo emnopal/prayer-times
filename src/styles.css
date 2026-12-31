@@ -98,7 +98,9 @@
 
 @layer base {
   * { border-color: var(--border); }
-  html { background: var(--background); color: var(--foreground); }
+  /* The gutter keeps the page from moving sideways when a dialog stops it from scrolling. */
+  html { background: var(--background); color: var(--foreground); scrollbar-gutter: stable; }
+  html:has(dialog[open]) { overflow: hidden; }
   /* Reem Kufi's own word space is so narrow that words run together. */
   h1, h2, h3, .font-display { word-spacing: 0.14em; }
   h1, h2, h3 { font-family: var(--font-display); font-weight: 500; line-height: 1.15; text-wrap: balance; }

@@ -194,7 +194,7 @@ shows a message when it does this.
 | CSV export | `src/lib/csv.ts` |
 | Sky colours for the sun chart and the Sun theme | `src/lib/sky.ts` |
 | Colours and themes (Tailwind CSS, with the colour names of shadcn/ui) | `src/styles.css` |
-| Basic components (shadcn/ui, on Radix UI) | `src/components/ui/` |
+| Basic components (shadcn/ui styles on the elements of the browser) | `src/components/ui/` |
 | Shared controls, made from the basic components | `src/components/controls.tsx` |
 | Unit tests and integration tests | `tests/` |
 | End-to-end tests | `e2e/` |

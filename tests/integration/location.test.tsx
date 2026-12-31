@@ -1,4 +1,4 @@
-import { choose, renderApp, saved } from './app.tsx'
+import { renderApp, saved } from './app.tsx'
 import { act, screen, waitFor, within } from '@testing-library/react'
 import { afterAll, afterEach, describe, expect, setSystemTime, test } from 'bun:test'
 
@@ -9,8 +9,7 @@ async function openLocation() {
   await user.click(screen.getByRole('button', { name: 'Change location' }))
   return { user, dialog: within(await screen.findByRole('dialog', { name: 'Change location' })) }
 }
-/** An open dialog hides the page from screen readers, but not from view. */
-const place = () => screen.getByRole('heading', { level: 1, hidden: true }).textContent
+const place = () => screen.getByRole('heading', { level: 1 }).textContent
 
 describe('find a city', () => {
   test('starts with your own country, and a click picks a city', async () => {
@@ -93,7 +92,7 @@ describe('enter coordinates', () => {
     await user.type(field('Longitude'), '0')
     await user.type(field(/^Name/), 'Null Island')
     await user.type(field(/^Elevation/), '250')
-    await choose(user, dialog.getByRole('combobox', { name: /^Time zone/ }), 'Asia/Tokyo')
+    await user.selectOptions(dialog.getByRole('combobox', { name: /^Time zone/ }), 'Asia/Tokyo')
     await submit()
     await waitFor(() => expect(place()).toBe('Null Island'))
     expect(saved().customPlace).toMatchObject({ elevation: 250, zone: 'Asia/Tokyo' })

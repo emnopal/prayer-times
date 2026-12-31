@@ -18,7 +18,6 @@ import { Notice, Picker, Rows, Segments, TableBox } from './controls.tsx'
 import { Button } from './ui/button.tsx'
 import { Chevron } from './ui/chevron.tsx'
 import { Input } from './ui/input.tsx'
-import { SelectItem } from './ui/select.tsx'
 import { Table, TableBody, TableCell, TableHead, TableHeader } from './ui/table.tsx'
 
 const CALENDARS: CalendarId[] = ['gregorian', 'hijri', 'persian']
@@ -132,8 +131,8 @@ export function CalendarSection({ city, calc, hijri, hour12, atMaghrib, seasons 
         <Button variant="outline" size="icon" aria-label={t.calendar.previousMonth} disabled={days[0]! <= MIN_JDN} onClick={() => step(-1)}><Chevron className="rotate-90 rtl:-rotate-90" /></Button>
         <div className="items-center gap-1.5 text-sm text-muted-foreground sm:flex">
           <label htmlFor="month">{t.calendar.month}</label>
-          <Picker id="month" className="max-sm:px-2.5 sm:w-44" value={String(date.month)} onChange={(month) => goTo(date.year, Number(month))}>
-            {t.months[calendar].map((n, i) => <SelectItem key={n} value={String(i + 1)}>{n}</SelectItem>)}
+          <Picker id="month" className="sm:w-44" value={String(date.month)} onChange={(month) => goTo(date.year, Number(month))}>
+            {t.months[calendar].map((n, i) => <option key={n} value={String(i + 1)}>{n}</option>)}
           </Picker>
         </div>
         <label className="items-center gap-1.5 text-sm text-muted-foreground sm:flex">
