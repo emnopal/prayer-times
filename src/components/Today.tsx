@@ -106,7 +106,8 @@ export function Today({ city, calc, method, hijri, hour12, atMaghrib, seasons }:
                   <span>{prayer(p, jdn)}</span>
                   {/* The Arabic name too, unless the first name is already in that script. Three across leave no room on phones. */}
                   {!text.rtl && <span className={`hidden font-display text-sm min-[430px]:inline sm:text-base ${isNext ? '' : 'text-muted'}`} lang="ar" dir="rtl">{textFor('ar').prayer(p, jdn)}</span>}
-                  <time className={`col-span-full text-xl whitespace-nowrap max-[359px]:text-base sm:text-2xl xl:text-3xl ${p === 'sunrise' && !isNext ? 'text-muted' : 'font-semibold'}`}>{time(today.times[p])}</time>
+                  {/* With AM or PM, a time is too wide for a third of a small phone, most of all in the Persian font of Linux. */}
+                  <time className={`col-span-full text-xl whitespace-nowrap max-[359px]:text-base sm:text-2xl xl:text-3xl ${hour12 ? 'max-[389px]:text-lg' : ''} ${p === 'sunrise' && !isNext ? 'text-muted' : 'font-semibold'}`}>{time(today.times[p])}</time>
                 </li>
               )
             })}

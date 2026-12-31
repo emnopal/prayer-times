@@ -58,7 +58,7 @@ for (const [language, t] of Object.entries({ en, id, ms, ar, fa, tr }))
   test(`${language}: names and 12-hour times stay in their place at every width`, async ({ page }) => {
     await page.clock.setFixedTime('2026-12-25T03:00:00Z')
     await open(page, 'times', { language, hour12: true }, t.app.menu)
-    for (const width of [320, 360, 430, 640, 768, 1024, 1280]) {
+    for (const width of [320, 360, 375, 390, 430, 640, 768, 1024, 1280]) {
       await page.setViewportSize({ width, height: 800 })
       const spilled = await page.getByRole('listitem').evaluateAll((items) => items.flatMap((li) => {
         const cell = li.getBoundingClientRect()
