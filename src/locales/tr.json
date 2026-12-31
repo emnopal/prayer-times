@@ -14,7 +14,6 @@
     "separator": ", ",
     "footer": "Cihazınızda hesaplanır. Namaz vakitlerinde kullanılan yöntem: {method}. Caminizin vakitlerinden birkaç dakika farklı olabilir; bu durumda yerel yetkili kuruma uyun.",
     "credits": "Şehir verileri: {source}.",
-    "calculating": "Namaz vakitleri hesaplanıyor…",
     "calculationFailed": "Bu yerin vakitleri hesaplanamadı. “Konumu değiştir” bölümünde koordinatları ve saat dilimini kontrol edin."
   },
   "pages": { "times": "Vakitler", "calendar": "Takvim", "qibla": "Kıble", "methods": "Yöntemler" },

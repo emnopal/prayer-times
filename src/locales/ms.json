@@ -14,7 +14,6 @@
     "separator": ", ",
     "footer": "Dikira pada peranti anda. Waktu solat menggunakan kaedah ini: {method}. Hasilnya mungkin berbeza beberapa minit daripada masjid anda; jika berbeza, ikut pihak berkuasa tempatan.",
     "credits": "Data bandar: {source}.",
-    "calculating": "Mengira waktu solat…",
     "calculationFailed": "Waktu bagi tempat ini tidak dapat dikira. Semak koordinat dan zon waktu di Tukar lokasi."
   },
   "pages": { "times": "Waktu solat", "calendar": "Kalendar", "qibla": "Kiblat", "methods": "Kaedah" },

@@ -9,12 +9,10 @@ import { moonOfDay } from '../lib/moon.ts'
 import { FALLBACK_LATITUDE, PRAYERS, hijriDayAt, type CalcOptions } from '../lib/prayer.ts'
 import { seasonOf, type SeasonStyle } from '../lib/season.ts'
 import { localTime, zonedInstant } from '../lib/timezone.ts'
-import { usePrayerDays } from '../queries.ts'
+import { useNow, usePrayerDays } from '../hooks.ts'
 import { plainNumber, textFor, useText } from '../text.tsx'
 import { Moon } from './Moon.tsx'
-import { Status } from './Status.tsx'
-import { useNow } from './Today.tsx'
-import { Notice, Rows, Segments, TableBox } from './ui.tsx'
+import { Failed, Notice, Rows, Segments, TableBox } from './ui.tsx'
 
 const CALENDARS: CalendarId[] = ['gregorian', 'hijri', 'persian']
 const clamp = (jdn: number) => Math.max(MIN_JDN, Math.min(MAX_JDN, jdn))
@@ -46,7 +44,7 @@ export function CalendarSection({ city, calc, hijri, hour12, atMaghrib, seasons 
   const date = fromJdn(calendar, selected, hijri)
   const days = monthDays(calendar, date, hijri)
   const others = CALENDARS.filter((c) => c !== calendar)
-  const { data = [], isError, isPlaceholderData } = usePrayerDays(city, days, calc, hijri)
+  const { data = [] } = usePrayerDays(city, days, calc, hijri)
   const chosen = data.find((d) => d.jdn === selected)
   /** Unix time, in seconds, when the day starts on local clocks. */
   const unixStart = (jdn: number) => zonedInstant(jdn, 0, city.zone) / 1000
@@ -143,8 +141,7 @@ export function CalendarSection({ city, calc, hijri, hour12, atMaghrib, seasons 
         {(selected !== todayJdn || view === 'timetable') && (
           <div className="flex gap-1.5 max-sm:col-span-full sm:gap-2.5">
             {selected !== todayJdn && <button className="btn btn-outline" onClick={() => setPicked(null)}>{t.calendar.today}</button>}
-            {/* While a new month is calculated, the table still has the old one. */}
-            {view === 'timetable' && <button className="btn btn-outline" disabled={data.length === 0 || isPlaceholderData} onClick={exportTimetable}>{t.calendar.export}</button>}
+            {view === 'timetable' && <button className="btn btn-outline" disabled={data.length === 0} onClick={exportTimetable}>{t.calendar.export}</button>}
           </div>
         )}
         <p className="flex flex-wrap gap-x-4 text-sm text-muted max-sm:col-span-full sm:ms-auto">
@@ -213,7 +210,7 @@ export function CalendarSection({ city, calc, hijri, hour12, atMaghrib, seasons 
             />
             {selectedEvent && <Notice>{t.events[selectedEvent]}</Notice>}
             <div className="mt-3.5">
-              {!chosen ? <Status failed={isError} /> : (
+              {!chosen ? <Failed /> : (
                 <Rows
                   rows={[
                     ...PRAYERS.map((p) => ({ label: prayer(p, selected), value: time(chosen.times[p]) })),
@@ -225,7 +222,7 @@ export function CalendarSection({ city, calc, hijri, hour12, atMaghrib, seasons 
             </div>
           </aside>
         </div>
-      ) : data.length === 0 ? <Status failed={isError} /> : (
+      ) : data.length === 0 ? <Failed /> : (
         <>
           {data.some((d) => d.estimated) && (
             <Notice>{fill(t.calendar.estimated, { city: city.name, latitude: FALLBACK_LATITUDE })}</Notice>

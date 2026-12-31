@@ -1,6 +1,6 @@
 import { useMemo, useState, type ClipboardEvent, type FormEvent } from 'react'
 import { nearestCity, type CustomPlace } from '../lib/cities.ts'
-import { useCities } from '../queries.ts'
+import { useCities } from '../hooks.ts'
 import { plainNumber, useText } from '../text.tsx'
 import { Field, SELECT } from './ui.tsx'
 

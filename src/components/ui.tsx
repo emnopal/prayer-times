@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from 'react'
+import { useText } from '../text.tsx'
 
 /** A row of buttons where one is chosen. */
 export function Segments<T extends string>({ label, options, value, onChange }: {
@@ -100,3 +101,6 @@ export const TableBox = ({ label, className = '', children }: { label: string; c
 export const Notice = ({ children, alert }: { children: ReactNode; alert?: boolean }) => (
   <p className="alert alert-warning alert-soft my-3 block px-3 py-2 text-base" role={alert ? 'alert' : undefined}>{children}</p>
 )
+
+/** In place of times that couldn't be calculated. */
+export const Failed = () => <Notice alert>{useText().t.app.calculationFailed}</Notice>

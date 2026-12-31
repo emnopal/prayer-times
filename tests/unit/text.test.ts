@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import raw from '../../src/data/cities.json'
-import { decodeCities, searchCities } from '../../src/lib/cities.ts'
+import spellings from '../../src/data/spellings.json'
+import { addSpellings, decodeCities, searchCities } from '../../src/lib/cities.ts'
 import { LANGUAGES, MESSAGES, plainNumber, textFor, type Language } from '../../src/text.tsx'
 
 /** Every text of a language file by its path, such as "pages.times" or "weekdays.0". */
@@ -83,7 +84,7 @@ test('Friday turns Dhuhr into the Friday prayer, in every language', () => {
 })
 
 test('a country is found by its name in the language of the app, and by its English name', () => {
-  const cities = decodeCities(raw as never)
+  const cities = addSpellings(decodeCities(raw), spellings)
   const first = (query: string, language: Language) => searchCities(cities, query, 1, textFor(language).country)[0]?.countryCode
   expect(first('مصر', 'ar')).toBe('EG')
   expect(first('ترکیه', 'fa')).toBe('TR')

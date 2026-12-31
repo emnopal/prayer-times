@@ -1,8 +1,9 @@
 import { describe, expect, test } from 'bun:test'
 import raw from '../../src/data/cities.json'
-import { decodeCities, defaultCity, fold, loadCities, nearestCity, searchCities } from '../../src/lib/cities.ts'
+import spellings from '../../src/data/spellings.json'
+import { addSpellings, decodeCities, defaultCity, encodeCities, fold, loadCities, loadSpellings, nearestCity, searchCities } from '../../src/lib/cities.ts'
 
-const cities = decodeCities(raw as never)
+const cities = addSpellings(decodeCities(raw), spellings)
 
 describe('city data', () => {
   test('has the number of cities that the README states', async () => {
@@ -28,7 +29,18 @@ describe('city data', () => {
   })
 
   test('loads from the app’s own files', async () => {
-    expect((await loadCities()).length).toBe(cities.length)
+    const loaded = await loadCities()
+    expect(loaded.length).toBe(cities.length)
+    // The names are enough to begin with; the other spellings come later.
+    expect(searchCities(loaded, 'Jakarta')[0]!.name).toBe('Jakarta')
+    expect(searchCities(loaded, 'Djakarta')).toEqual([])
+    expect(searchCities(await loadSpellings(loaded), 'Djakarta')[0]!.name).toBe('Jakarta')
+  })
+
+  test('comes back from its stored form as it went in', () => {
+    const again = encodeCities(cities)
+    expect(again.raw).toEqual(raw)
+    expect(again.spellings).toBe(spellings)
   })
 })
 

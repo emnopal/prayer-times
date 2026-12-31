@@ -4,12 +4,10 @@ import type { City } from '../lib/cities.ts'
 import { MADHABS, METHODS, METHOD_GROUPS, usualMethod, type MethodId } from '../lib/methods.ts'
 import { PRAYERS, type CalcOptions } from '../lib/prayer.ts'
 import { localTime } from '../lib/timezone.ts'
-import { useMethodComparison } from '../queries.ts'
+import { useMethodComparison, useNow } from '../hooks.ts'
 import type { Settings } from '../settings.ts'
 import { rich, useText } from '../text.tsx'
-import { Status } from './Status.tsx'
-import { useNow } from './Today.tsx'
-import { Segments, TableBox } from './ui.tsx'
+import { Failed, Segments, TableBox } from './ui.tsx'
 
 interface Props {
   city: City
@@ -22,12 +20,12 @@ interface Props {
 export function Methods({ city, calc, hijri, settings, update }: Props) {
   const { t, fill, prayer, time, angles } = useText()
   const { jdn } = localTime(useNow(30_000), city.zone)
-  const { data = [], isPending, isError } = useMethodComparison(city, jdn, calc, hijri)
+  const { data } = useMethodComparison(city, jdn, calc, hijri)
   const usual = usualMethod(city.countryCode, settings.madhab)
   const active: MethodId | null =
     settings.method === 'auto' ? usual : settings.method === 'custom' ? null : settings.method
 
-  if (isPending || isError) return <Status failed={isError} />
+  if (!data) return <Failed />
 
   return (
     <section className="mt-6 flex flex-1 flex-col" aria-label={t.pages.methods}>

@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react'
 import { fromJdn, islamicEvent, type HijriOptions } from '../lib/calendars.ts'
 import type { City } from '../lib/cities.ts'
 import { illumination, moonElongation, moonOfDay, moonPosition, nextMoon, sublunarPoint } from '../lib/moon.ts'
@@ -6,13 +5,12 @@ import { FALLBACK_LATITUDE, PRAYERS, hijriDayAt, subsolarPoint, sunAltitude, sun
 import { compassPoint, qiblaBearing } from '../lib/qibla.ts'
 import { seasonOf, type SeasonStyle } from '../lib/season.ts'
 import { localTime, utcOffset, zonedInstant } from '../lib/timezone.ts'
-import { usePrayerDays } from '../queries.ts'
+import { useNow, usePrayerDays } from '../hooks.ts'
 import { textFor, useText, type Text } from '../text.tsx'
 import { Moon } from './Moon.tsx'
 import { SkyDial, SkyNow, type SkyPosition } from './SkyNow.tsx'
-import { Status } from './Status.tsx'
 import { SunChart } from './SunChart.tsx'
-import { Notice } from './ui.tsx'
+import { Failed, Notice } from './ui.tsx'
 
 interface Props {
   city: City
@@ -23,15 +21,6 @@ interface Props {
   hour12: boolean
   atMaghrib: boolean
   seasons: SeasonStyle
-}
-
-export function useNow(everyMs: number) {
-  const [now, setNow] = useState(Date.now)
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), everyMs)
-    return () => clearInterval(id)
-  }, [everyMs])
-  return now
 }
 
 function countdown(ms: number) {
@@ -55,9 +44,9 @@ export function Today({ city, calc, method, hijri, hour12, atMaghrib, seasons }:
   const now = useNow(1000)
   const { jdn } = localTime(now, city.zone)
   // Yesterday is included because at high latitudes its Isha can fall after midnight.
-  const { data, isError } = usePrayerDays(city, [jdn - 1, jdn, jdn + 1], calc, hijri)
+  const { data } = usePrayerDays(city, [jdn - 1, jdn, jdn + 1], calc, hijri)
   const today = data?.find((d) => d.jdn === jdn)
-  if (!data || !today) return <Status failed={isError} />
+  if (!data || !today) return <Failed />
 
   const upcoming = data.flatMap((d) => PRAYERS.map((name) => ({ name, at: d.times[name], jdn: d.jdn }))).filter((e) => e.at > now)
   const next = upcoming[0]!

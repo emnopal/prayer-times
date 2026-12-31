@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { City, CustomPlace } from '../lib/cities.ts'
-import { useCities, useCitySearch } from '../queries.ts'
+import { useCities, useCitySearch } from '../hooks.ts'
 import { rich, useText } from '../text.tsx'
 import { CoordinatesForm } from './CoordinatesForm.tsx'
 import { CurrentLocation } from './CurrentLocation.tsx'

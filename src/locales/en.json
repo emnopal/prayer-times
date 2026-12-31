@@ -14,7 +14,6 @@
     "separator": ", ",
     "footer": "Calculated on your device. Prayer times use this method: {method}. They can differ by a few minutes from your mosque’s; follow your local authority where they do.",
     "credits": "City data: {source}.",
-    "calculating": "Calculating prayer times…",
     "calculationFailed": "The times for this place couldn’t be calculated. Check the coordinates and time zone under Change location."
   },
   "pages": { "times": "Prayer times", "calendar": "Calendar", "qibla": "Qibla", "methods": "Methods" },

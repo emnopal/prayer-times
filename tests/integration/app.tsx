@@ -1,9 +1,7 @@
-import { QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { setSystemTime } from 'bun:test'
 import { App } from '../../src/App.tsx'
-import { createQueryClient } from '../../src/queries.ts'
 import type { Settings } from '../../src/settings.ts'
 
 export const KEY = 'prayer-times:settings'
@@ -26,7 +24,7 @@ export async function renderApp({ settings, page = 'times', now = MORNING }: Opt
   localStorage.setItem(KEY, JSON.stringify({ cityId: JAKARTA, ...settings }))
   location.hash = page
   const user = userEvent.setup()
-  render(<QueryClientProvider client={createQueryClient()}><App /></QueryClientProvider>)
+  render(<App />)
   await screen.findByRole('navigation', undefined, { timeout: 4000 })
   return user
 }

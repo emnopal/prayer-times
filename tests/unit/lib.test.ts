@@ -1,8 +1,9 @@
 import { describe, expect, test } from 'bun:test'
 import * as adhan from 'adhan'
 import raw from '../../src/data/cities.json'
+import spellings from '../../src/data/spellings.json'
 import { fromJdn, monthDays, toJdn, type CalendarId, type HijriOptions } from '../../src/lib/calendars.ts'
-import { customCity, decodeCities, nearestCity, searchCities } from '../../src/lib/cities.ts'
+import { addSpellings, customCity, decodeCities, nearestCity, searchCities } from '../../src/lib/cities.ts'
 import { METHODS, METHOD_IDS } from '../../src/lib/methods.ts'
 import { distanceKm, KAABA, qiblaBearing, sunAlongQibla } from '../../src/lib/qibla.ts'
 import { seasonOf } from '../../src/lib/season.ts'
@@ -14,7 +15,7 @@ import { textFor } from '../../src/text.tsx'
 const um: HijriOptions = { variant: 'umalqura', offset: 0 }
 const civil: HijriOptions = { variant: 'civil', offset: 0 }
 const g = (year: number, month: number, day: number) => toJdn('gregorian', { year, month, day }, um)
-const cities = decodeCities(raw as never)
+const cities = addSpellings(decodeCities(raw), spellings)
 const base: CalcOptions = { method: METHODS.mwl, madhab: 'shafii', highLatitude: 'middle', useElevation: false, adjust: {} }
 
 describe('calendars', () => {

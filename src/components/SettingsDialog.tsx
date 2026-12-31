@@ -3,12 +3,11 @@ import type { City } from '../lib/cities.ts'
 import { MADHABS, METHODS, METHOD_GROUPS, METHOD_IDS, usualMethod, type Madhab } from '../lib/methods.ts'
 import { PRAYERS } from '../lib/prayer.ts'
 import { localTime } from '../lib/timezone.ts'
-import { usePrayerDays } from '../queries.ts'
+import { useNow, usePrayerDays } from '../hooks.ts'
 import { DEFAULTS, calcOptions, resolveMethod, type Settings } from '../settings.ts'
 import { LANGUAGES, MESSAGES, useText, type Language } from '../text.tsx'
 import { Dialog } from './Dialog.tsx'
 import { NumberField } from './NumberField.tsx'
-import { useNow } from './Today.tsx'
 import { Check, Choice, Field, SELECT } from './ui.tsx'
 
 interface Props {

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { nearestCity, type CustomPlace } from '../lib/cities.ts'
-import { useCities } from '../queries.ts'
+import { useCities } from '../hooks.ts'
 import { useText } from '../text.tsx'
 import { Notice } from './ui.tsx'
 

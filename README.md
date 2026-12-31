@@ -186,8 +186,8 @@ shows a message when it does this.
 | Calendars | `src/lib/calendars.ts` |
 | Time zones | `src/lib/timezone.ts` |
 | City search | `src/lib/cities.ts` |
-| City list | `src/data/cities.json` |
-| Queries (TanStack Query) | `src/queries.ts` |
+| City list, and other spellings of the names | `src/data/cities.json`, `src/data/spellings.json` |
+| The city list and the calculations for the pages | `src/hooks.ts` |
 | Settings | `src/settings.ts` |
 | Text in each language | `src/locales/` |
 | Language choice, numbers, dates and names | `src/text.tsx` |

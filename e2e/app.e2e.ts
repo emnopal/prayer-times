@@ -203,6 +203,21 @@ test.describe('when the city list does not load', () => {
   })
 })
 
+test.describe('when the other spellings do not load', () => {
+  test.use({ allowErrors: true })
+  test('the times and the search by name still work', async ({ page }) => {
+    await page.route('**/spellings-*.js', (route) => route.abort())
+    await open(page)
+    await page.getByRole('button', { name: 'Change location' }).click()
+    const search = page.getByRole('combobox', { name: /^City/ })
+    await search.fill('djakarta')
+    await expect(page.getByText('The search failed')).toBeVisible()
+    await search.fill('makkah')
+    await page.getByRole('option', { name: /^Makkah/ }).click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Makkah')
+  })
+})
+
 test('the browser gives the current location, and a reload keeps it', async ({ page, context }) => {
   await context.grantPermissions(['geolocation'])
   await context.setGeolocation({ latitude: 51.5074, longitude: -0.1278 })

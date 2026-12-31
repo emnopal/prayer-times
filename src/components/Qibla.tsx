@@ -2,9 +2,9 @@ import { useMemo } from 'react'
 import type { City } from '../lib/cities.ts'
 import { horizonAltitude, sunAltitude, sunAzimuth } from '../lib/prayer.ts'
 import { KAABA, compassPoint, distanceKm, qiblaBearing, sunAlongQibla } from '../lib/qibla.ts'
+import { useNow } from '../hooks.ts'
 import { localTime, zonedInstant } from '../lib/timezone.ts'
 import { rich, useText } from '../text.tsx'
-import { useNow } from './Today.tsx'
 import { Rows } from './ui.tsx'
 
 const R = 150

@@ -8,7 +8,7 @@ import { Today } from './components/Today.tsx'
 import { customCity, defaultCity, type City } from './lib/cities.ts'
 import { sunAltitude } from './lib/prayer.ts'
 import { skyColour } from './lib/sky.ts'
-import { useCities } from './queries.ts'
+import { useCities, useSpellings } from './hooks.ts'
 import { calcOptions, methodId, useSettings } from './settings.ts'
 import { TextContext, rich, textFor } from './text.tsx'
 
@@ -50,6 +50,7 @@ export function App() {
   const [open, setOpen] = useState<'location' | 'settings' | null>(null)
   const page = usePage()
   const { data: cities, isError } = useCities()
+  useSpellings(cities)
   const { cityId, customPlace, useCustomPlace } = settings
 
   const city = useMemo(() => {

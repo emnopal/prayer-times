@@ -14,7 +14,6 @@
     "separator": ", ",
     "footer": "Dihitung di perangkat Anda. Waktu salat memakai metode ini: {method}. Hasilnya bisa berbeda beberapa menit dari masjid Anda; jika berbeda, ikuti otoritas setempat.",
     "credits": "Data kota: {source}.",
-    "calculating": "Menghitung waktu salat…",
     "calculationFailed": "Waktu untuk tempat ini tidak dapat dihitung. Periksa koordinat dan zona waktu di Ubah lokasi."
   },
   "pages": { "times": "Jadwal salat", "calendar": "Kalender", "qibla": "Kiblat", "methods": "Metode" },
