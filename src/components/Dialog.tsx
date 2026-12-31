@@ -42,13 +42,13 @@ export function Dialog({ title, note, onClose, footer, children }: Props) {
         onClose()
       }}
     >
-      <div className="modal-box flex max-h-[calc(100dvh-3rem)] flex-col overflow-hidden border border-neutral bg-base-200 p-0 shadow-none transition-none sm:max-w-2xl">
+      <div className="modal-box flex max-h-[calc(100dvh-3rem)] flex-col overflow-hidden border border-base-300 bg-base-200 p-0 shadow-none transition-none sm:max-w-2xl">
         <div className="flex items-start justify-between gap-4 border-b border-base-300 px-4 py-4 sm:px-8 sm:py-6">
           <div>
             <h2>{title}</h2>
             <p className="mt-1 text-muted">{note}</p>
           </div>
-          <button className="btn btn-outline" onClick={onClose}>{t.app.close}</button>
+          <button className="btn btn-soft" onClick={onClose}>{t.app.close}</button>
         </div>
         <div className="min-h-0 overflow-y-auto px-4 py-6 sm:px-8 sm:py-8">{children}</div>
         {footer && <div className="border-t border-base-300 bg-base-100 px-4 py-3 sm:px-8 sm:py-4">{footer}</div>}

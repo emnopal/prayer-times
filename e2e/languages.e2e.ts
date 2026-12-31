@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import ar from '../src/locales/ar.json' with { type: 'json' }
+import en from '../src/locales/en.json' with { type: 'json' }
 import fa from '../src/locales/fa.json' with { type: 'json' }
 import id from '../src/locales/id.json' with { type: 'json' }
 import ms from '../src/locales/ms.json' with { type: 'json' }
@@ -52,3 +53,26 @@ test('a Persian timetable is exported with digits that a spreadsheet can read', 
   expect(lines[0]).toContain('روز,میلادی,قمری,شمسی,امساک,صبح')
   expect(lines[24]).toContain('پنجشنبه,24 دسامبر 2026,15 رجب 1448 ه‍.ق,3 دی 1405 ه‍.ش,04:04,04:14')
 })
+
+for (const [language, t] of Object.entries({ en, id, ms, ar, fa, tr }))
+  test(`${language}: names and 12-hour times stay in their place at every width`, async ({ page }) => {
+    await page.clock.setFixedTime('2026-12-25T03:00:00Z')
+    await open(page, 'times', { language, hour12: true }, t.app.menu)
+    for (const width of [320, 360, 430, 640, 768, 1024, 1280]) {
+      await page.setViewportSize({ width, height: 800 })
+      const spilled = await page.getByRole('listitem').evaluateAll((items) => items.flatMap((li) => {
+        const cell = li.getBoundingClientRect()
+        // A range measures the words themselves, not the box that they may run out of.
+        const boxes = [...li.children].filter((el) => el.getClientRects().length > 0).map((el) => {
+          const range = document.createRange()
+          range.selectNodeContents(el)
+          return range.getBoundingClientRect()
+        })
+        const outside = boxes.some((b) => b.left < cell.left || b.right > cell.right)
+        const [name, other] = boxes
+        const touching = boxes.length === 3 && Math.max(name!.left, other!.left) - Math.min(name!.right, other!.right) < 4
+        return outside || touching ? [li.textContent] : []
+      }))
+      expect({ width, spilled }).toEqual({ width, spilled: [] })
+    }
+  })

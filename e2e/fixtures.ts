@@ -46,6 +46,8 @@ export async function open(page: Page, hash: string = 'times', settings?: object
 }
 
 export async function expectAccessible(page: Page) {
+  // Axe can't judge text on a gradient, so give it one colour: the lightest in the sky, where white text is hardest to read.
+  await page.addStyleTag({ content: '.bg-sky-now { background: var(--color-base-200) !important; }' })
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
   const faults = violations.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.target.join(' ')}`))
     // A calendar day shows "15 Raj" but is named "15 Rajab 1448 AH", which reads better aloud.

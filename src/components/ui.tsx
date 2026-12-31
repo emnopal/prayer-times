@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from 'preact/compat'
+import { skyColour } from '../lib/sky.ts'
 import { useText } from '../text.tsx'
 
 /** A row of buttons where one is chosen. */
@@ -9,12 +10,11 @@ export function Segments<T extends string>({ label, options, value, onChange }: 
   onChange: (id: T) => void
 }) {
   return (
-    <div className="tabs tabs-box w-fit max-w-full gap-0.5 border border-base-300 bg-base-100 p-0.5 shadow-none" role="group" aria-label={label}>
+    <div className="tabs tabs-box w-fit max-w-full gap-0.5 bg-base-100 p-1 shadow-none" role="group" aria-label={label}>
       {options.map((o) => (
         <button
           key={o.id} type="button" aria-pressed={o.id === value} onClick={() => onChange(o.id)}
-          // The line has 3:1 contrast, because the tint alone is too faint to see for everyone.
-          className={`tab border px-3 font-medium active:underline ${o.id === value ? 'border-neutral bg-base-300 text-base-content' : 'border-transparent text-muted hover:bg-base-300/50 hover:text-base-content'}`}
+          className={`tab rounded-selector px-3.5 font-medium active:underline ${o.id === value ? 'bg-primary text-primary-content hover:text-primary-content' : 'text-muted hover:bg-base-300/50 hover:text-base-content'}`}
         >
           {o.label}
         </button>
@@ -70,12 +70,22 @@ export function Check({ label, hint, checked, onChange }: { label: string; hint:
   )
 }
 
+/**
+ * The main thing on a page, on the colour of the sky at this height of the sun. The sun theme inside
+ * gives everything on it colours that are readable on every sky.
+ */
+export const SkyPanel = ({ altitude, className = '', children }: { altitude: number; className?: string; children: ReactNode }) => (
+  <div data-theme="sun" className={`overflow-hidden rounded-box bg-sky-now text-base-content ${className}`} style={{ '--sky': skyColour(altitude) }}>
+    {children}
+  </div>
+)
+
 /** Label and value pairs, one per line. */
 export function Rows({ rows }: { rows: { label: string; value: ReactNode }[] }) {
   return (
     <dl className="divide-y divide-base-300">
       {rows.map((r) => (
-        <div key={r.label} className="flex justify-between gap-4 py-1">
+        <div key={r.label} className="flex justify-between gap-4 py-2">
           <dt>{r.label}</dt>
           <dd className="text-end font-semibold">{r.value}</dd>
         </div>
@@ -92,7 +102,7 @@ export const TableBox = ({ label, className = '', children }: { label: string; c
   // The inner box is absolute, so the table doesn't stretch the page.
   <div data-fill className="relative min-h-[min(20rem,80dvh)] flex-1">
     {/* The scroll padding keeps a focused button out from under the fixed header. */}
-    <div className={`absolute inset-x-0 top-0 max-h-full scroll-pt-12 overflow-auto rounded-box bg-base-100 focus-visible:-outline-offset-3! ${className}`} tabIndex={0} role="region" aria-label={label}>
+    <div className={`absolute inset-x-0 top-0 max-h-full scroll-pt-12 overflow-auto rounded-box bg-base-100 sm:[&_:is(td,th):first-child]:ps-5 focus-visible:-outline-offset-3! ${className}`} tabIndex={0} role="region" aria-label={label}>
       {children}
     </div>
   </div>

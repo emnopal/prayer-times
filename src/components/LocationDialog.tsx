@@ -109,7 +109,7 @@ function CityList({ current, onPick, onNoMatch }: { current: City; onPick: (c: C
               : isError ? t.location.searchFailed
               : fill(t.location.noMatch, { term })}
           </p>
-          {!isPending && <button className="btn btn-outline" onClick={onNoMatch}>{t.location.enterCoordinates}</button>}
+          {!isPending && <button className="btn btn-soft" onClick={onNoMatch}>{t.location.enterCoordinates}</button>}
         </div>
       )}
     </>

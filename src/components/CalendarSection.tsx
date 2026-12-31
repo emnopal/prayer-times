@@ -114,7 +114,7 @@ export function CalendarSection({ city, calc, hijri, hour12, atMaghrib, seasons 
 
   return (
     <section className={`mt-6 ${view === 'timetable' ? 'flex flex-1 flex-col' : ''}`} aria-label={t.pages.calendar}>
-      <div className="mb-3 flex flex-wrap items-center gap-2">
+      <div className="mb-4 flex flex-wrap items-center gap-2">
         <h2 className="me-auto max-sm:w-full">{t.pages.calendar}</h2>
         <Segments label={t.calendar.system} options={CALENDARS.map((id) => ({ id, label: t.calendar[id] }))} value={calendar} onChange={setCalendar} />
         <Segments label={t.calendar.view} options={[{ id: 'month', label: t.calendar.monthView }, { id: 'timetable', label: t.calendar.timetable }]} value={view} onChange={setView} />
@@ -122,7 +122,7 @@ export function CalendarSection({ city, calc, hijri, hour12, atMaghrib, seasons 
 
       {/* On phones a grid keeps both arrows on one row with the month and year. */}
       <div className="mb-3.5 grid grid-cols-[auto_minmax(0,1fr)_4.25rem_auto] items-end gap-1.5 sm:flex sm:flex-wrap sm:items-center sm:gap-2.5">
-        <button className="btn btn-outline btn-square text-xl" aria-label={t.calendar.previousMonth} disabled={days[0]! <= MIN_JDN} onClick={() => step(-1)}>‹</button>
+        <button className="btn btn-soft btn-square text-xl" aria-label={t.calendar.previousMonth} disabled={days[0]! <= MIN_JDN} onClick={() => step(-1)}>‹</button>
         <label className="items-center gap-1.5 text-sm text-muted sm:flex">
           {t.calendar.month}
           <select className="select w-full border-neutral text-base text-base-content max-sm:px-2.5 sm:w-44" value={String(date.month)} onChange={(e) => goTo(date.year, Number(e.currentTarget.value))}>
@@ -138,11 +138,11 @@ export function CalendarSection({ city, calc, hijri, hour12, atMaghrib, seasons 
             onKeyDown={(e) => e.key === 'Enter' && commitYear()}
           />
         </label>
-        <button className="btn btn-outline btn-square text-xl" aria-label={t.calendar.nextMonth} disabled={days.at(-1)! >= MAX_JDN} onClick={() => step(1)}>›</button>
+        <button className="btn btn-soft btn-square text-xl" aria-label={t.calendar.nextMonth} disabled={days.at(-1)! >= MAX_JDN} onClick={() => step(1)}>›</button>
         {(selected !== todayJdn || view === 'timetable') && (
           <div className="flex gap-1.5 max-sm:col-span-full sm:gap-2.5">
-            {selected !== todayJdn && <button className="btn btn-outline" onClick={() => setPicked(null)}>{t.calendar.today}</button>}
-            {view === 'timetable' && <button className="btn btn-outline" disabled={data.length === 0} onClick={exportTimetable}>{t.calendar.export}</button>}
+            {selected !== todayJdn && <button className="btn btn-soft" onClick={() => setPicked(null)}>{t.calendar.today}</button>}
+            {view === 'timetable' && <button className="btn btn-soft" disabled={data.length === 0} onClick={exportTimetable}>{t.calendar.export}</button>}
           </div>
         )}
         <p className="flex flex-wrap gap-x-4 text-sm text-muted max-sm:col-span-full sm:ms-auto">
@@ -151,15 +151,15 @@ export function CalendarSection({ city, calc, hijri, hour12, atMaghrib, seasons 
       </div>
 
       {view === 'month' ? (
-        <div className="grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_16rem]">
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_19rem]">
           {/* Below 360px, seven 44px days only fit edge to edge. */}
-          <div className="max-[359px]:-mx-3.5">
-            <div className="grid grid-cols-7 gap-0.5 pb-1 text-sm text-muted max-[359px]:gap-0 sm:gap-1" aria-hidden="true">
-              {t.weekdaysShort.map((w) => <span key={w} className="overflow-hidden ps-1.5 max-sm:text-xs sm:ps-2">{w}</span>)}
+          <div className="rounded-box bg-base-100 max-sm:pt-3 max-sm:pb-2 max-[359px]:-mx-3.5 max-[359px]:rounded-none sm:p-4">
+            <div className="grid grid-cols-7 pb-2 text-sm text-muted" aria-hidden="true">
+              {t.weekdaysShort.map((w) => <span key={w} className="overflow-hidden ps-1.5 max-sm:text-xs sm:ps-2.5">{w}</span>)}
             </div>
             {/* The arrow keys arrive here from the day buttons inside. */}
             {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions */}
-            <div className="grid grid-cols-7 gap-0.5 max-[359px]:gap-0 sm:gap-1" onKeyDown={onGridKey}>
+            <div className="grid grid-cols-7" onKeyDown={onGridKey}>
               {days.map((jdn, i) => {
                 const eventId = islamicEvent(fromJdn('hijri', jdn, hijri))
                 const event = eventId && t.events[eventId]
@@ -169,7 +169,7 @@ export function CalendarSection({ city, calc, hijri, hour12, atMaghrib, seasons 
                 return (
                   <button
                     key={jdn} id={`day-${jdn}`}
-                    className={`relative flex min-h-13 flex-col items-start overflow-hidden rounded-field px-1.5 py-1 text-start tabular-nums ring-base-content ring-inset hover:bg-base-300 focus-visible:-outline-offset-3! active:ring-1 aria-pressed:ring-2 sm:min-h-18 sm:px-2 sm:py-1.5 ${event ? 'bg-secondary/10' : 'bg-base-100'}`}
+                    className={`relative flex min-h-13 flex-col items-start overflow-hidden rounded-field px-1.5 py-1 text-start tabular-nums ring-base-content ring-inset hover:bg-base-300 focus-visible:-outline-offset-3! active:ring-1 aria-pressed:ring-2 sm:min-h-20 lg:min-h-24 sm:px-2.5 sm:py-2 ${event ? 'bg-secondary/10' : ''}`}
                     style={i === 0 ? { gridColumnStart: weekdayOf(jdn) + 1 } : undefined}
                     tabIndex={jdn === selected ? 0 : -1}
                     aria-pressed={jdn === selected}
@@ -178,8 +178,8 @@ export function CalendarSection({ city, calc, hijri, hour12, atMaghrib, seasons 
                     data-event={event ? '' : undefined}
                     onClick={() => setPicked(jdn)}
                   >
-                    <b className={`text-lg leading-snug font-semibold ${isToday ? '-ms-0.5 rounded-selector bg-accent px-1 text-accent-content' : ''}`}>{number(fromJdn(calendar, jdn, hijri).day)}</b>
-                    <span className={`absolute end-1 bottom-1 sm:top-2 sm:end-1.5 sm:bottom-auto ${moon.principal ? '' : 'max-sm:hidden'}`} title={phase}>
+                    <b className={`text-lg leading-snug font-semibold ${isToday ? '-ms-1 rounded-selector bg-accent px-1.5 text-accent-content' : ''}`}>{number(fromJdn(calendar, jdn, hijri).day)}</b>
+                    <span className={`absolute end-1 bottom-1 sm:top-3 sm:end-2.5 sm:bottom-auto ${moon.principal ? '' : 'max-sm:hidden'}`} title={phase}>
                       <Moon elongation={moon.elongation} south={south} size={16} />
                     </span>
                     {event && <span className="text-xs leading-tight font-semibold text-secondary max-sm:hidden">{event}</span>}
@@ -194,10 +194,10 @@ export function CalendarSection({ city, calc, hijri, hour12, atMaghrib, seasons 
                 )
               })}
             </div>
-            <p className="mt-1.5 text-sm text-muted max-[359px]:px-3.5 sm:hidden">{fill(t.calendar.smallNumbers, { calendar: t.calendar[others[0]!] })}</p>
+            <p className="mt-1.5 px-3.5 text-sm text-muted sm:hidden">{fill(t.calendar.smallNumbers, { calendar: t.calendar[others[0]!] })}</p>
           </div>
 
-          <aside aria-live="polite">
+          <aside className="rounded-box bg-base-100 p-4 sm:p-6" aria-live="polite">
             <h3 className="mb-1.5">{selected === civilToday ? fill(t.calendar.dayToday, { day: text.weekday(selected) }) : text.weekday(selected)}</h3>
             {selected > civilToday && selected === todayJdn && <p className="text-sm text-muted">{t.calendar.hijriBegan}</p>}
             <Rows

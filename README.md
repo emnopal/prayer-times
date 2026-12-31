@@ -102,6 +102,9 @@ These are the themes:
   at sunrise and sunset, and dark blue at night. The colour changes while the app is open.
 - **Light**, **Dark** and **AMOLED** do not change. AMOLED has a black background.
 
+The large panel on the **Prayer times** page and on the **Qibla** page has the colour of the sky at your location now. It
+is the same in all themes. The part below the line of the horizon is darker.
+
 ## Export a timetable
 
 1. Open **Calendar** and select **Timetable**.

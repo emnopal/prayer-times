@@ -5,7 +5,9 @@ import { skyColour } from '../lib/sky.ts'
 import { zonedInstant } from '../lib/timezone.ts'
 import { useText } from '../text.tsx'
 
-const HEIGHT = 220
+const HEIGHT = 200
+/** The strip under the chart that shows when night, twilight and day fall. */
+const STRIP = 6
 const STEPS = 144
 const SUN_RADIUS = 10
 const LINE_HEIGHT = 17
@@ -43,7 +45,7 @@ export function SunChart({ city, jdn, times, now, format }: Props) {
   }, [city, jdn])
 
   const x = (ms: number) => ((ms - day.start) / (day.end - day.start)) * width
-  const y = (alt: number) => ((day.top - alt) / (day.top - day.bottom)) * HEIGHT
+  const y = (alt: number) => ((day.top - alt) / (day.top - day.bottom)) * (HEIGHT - STRIP)
   const at = (ms: number) => sunAltitude(ms, city.lat, city.lon)
   const horizon = y(0)
   const line = day.samples.map((a, i) => `${i ? 'L' : 'M'}${((width * i) / STEPS).toFixed(1)} ${y(a).toFixed(1)}`).join('')
@@ -85,22 +87,22 @@ export function SunChart({ city, jdn, times, now, format }: Props) {
       aria-label={`${fill(t.today.chart, { city: city.name })} ${fill(at(now) >= 0 ? t.today.chartAbove : t.today.chartBelow, { degrees: number(Math.abs(at(now)), 0) })}`}
     >
       {width > 0 && (
-        <svg width={width} height={HEIGHT}>
+        <svg className="overflow-visible" width={width} height={HEIGHT}>
           <defs>
             <linearGradient id="sky">
               {day.samples.map((a, i) => <stop key={i} offset={i / STEPS} stopColor={skyColour(a)} />)}
             </linearGradient>
           </defs>
-          <rect width={width} height={HEIGHT} fill="url(#sky)" />
-          <rect y={horizon} width={width} height={HEIGHT - horizon} fill="#0b1030" opacity={0.28} />
+          <rect y={horizon} width={width} height={HEIGHT - horizon} className="fill-ground" />
+          <rect y={HEIGHT - STRIP} width={width} height={STRIP} fill="url(#sky)" />
           <line x1={0} x2={width} y1={horizon} y2={horizon} stroke="#fff" strokeOpacity={0.55} />
           {width > 520 && <text className="fill-white text-xs" x={8} y={horizon - 6}>{t.today.horizon}</text>}
           {day.hours.filter(({ h }) => width > 520 || h % 6 === 0).map(({ h, at: ms }) => (
-            <text key={h} className="fill-white text-xs" x={x(ms)} y={HEIGHT - 8} textAnchor="middle">
+            <text key={h} className="fill-white text-xs" x={x(ms)} y={HEIGHT - STRIP - 8} textAnchor="middle">
               {time(ms, city.zone, false)}
             </text>
           ))}
-          <path d={line} fill="none" stroke="#fff" strokeWidth={2} strokeOpacity={0.85} />
+          <path d={line} fill="none" stroke="#fff" strokeWidth={2.5} strokeOpacity={0.9} />
           {sun && (
             <g>
               <line x1={sun.x} x2={sun.x} y1={0} y2={HEIGHT} stroke="#fff" strokeOpacity={0.35} strokeDasharray="2 4" />

@@ -166,7 +166,7 @@ export function SettingsDialog({ settings: s, update, city, onClose }: Props) {
 
         <Group title={say.startOver}>
           <div className="grid justify-items-start gap-2">
-            <button className="btn btn-outline" onClick={() => update({ ...DEFAULTS, language: s.language, cityId: s.cityId, customPlace: s.customPlace, useCustomPlace: s.useCustomPlace })}>{say.reset}</button>
+            <button className="btn btn-soft" onClick={() => update({ ...DEFAULTS, language: s.language, cityId: s.cityId, customPlace: s.customPlace, useCustomPlace: s.useCustomPlace })}>{say.reset}</button>
             <p className="text-sm text-muted">{say.resetHint}</p>
           </div>
         </Group>

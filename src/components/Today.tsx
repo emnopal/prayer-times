@@ -10,7 +10,7 @@ import { textFor, useText, type Text } from '../text.tsx'
 import { Moon } from './Moon.tsx'
 import { SkyDial, SkyNow, type SkyPosition } from './SkyNow.tsx'
 import { SunChart } from './SunChart.tsx'
-import { Failed, Notice } from './ui.tsx'
+import { Failed, Notice, SkyPanel } from './ui.tsx'
 
 interface Props {
   city: City
@@ -88,32 +88,32 @@ export function Today({ city, calc, method, hijri, hour12, atMaghrib, seasons }:
   return (
     <section aria-label={t.today.label}>
       {/* On phones the dates come after the times, so the six times fit on the first screen. */}
-      <div className="mt-6 grid gap-y-5 sm:grid-cols-[1fr_auto] sm:gap-x-8">
-        <div className="self-end">
-          <p className="text-lg">{fill(t.today.countdown, { prayer: prayer(next.name, next.jdn) })}</p>
-          <p className="text-6xl leading-none font-medium tracking-tight tabular-nums" role="timer">{digits(countdown(next.at - now))}</p>
-          <p className="mt-1 text-muted">{fill(next.at >= zonedInstant(jdn + 1, 0, city.zone) ? t.today.atTomorrow : t.today.at, { time: time(next.at) })}</p>
+      <SkyPanel altitude={sun.altitude} className="mt-4 grid sm:mt-6 sm:grid-cols-[1fr_auto]">
+        <div className="self-end px-4 pt-4 sm:ps-8 sm:pt-8">
+          <p className="text-lg font-medium sm:text-2xl">{fill(t.today.countdown, { prayer: prayer(next.name, next.jdn) })}</p>
+          <p className="text-[clamp(3.25rem,17vw,4.5rem)] leading-none font-medium tracking-tighter tabular-nums lg:text-8xl" role="timer">{digits(countdown(next.at - now))}</p>
+          <p className="mt-1 text-muted sm:mt-2 sm:text-lg">{fill(next.at >= zonedInstant(jdn + 1, 0, city.zone) ? t.today.atTomorrow : t.today.at, { time: time(next.at) })}</p>
         </div>
-        <div className="overflow-hidden rounded-box sm:col-span-full">
+        <div className="sm:col-span-full">
           <SunChart city={city} jdn={jdn} times={today.times} now={now} format={time} />
-          <ol className="grid grid-cols-3 gap-px bg-base-300 md:grid-cols-6">
+          <ol className="grid grid-cols-3 gap-0.5 bg-ground p-1.5 sm:gap-1 sm:p-4 lg:grid-cols-6">
             {PRAYERS.map((p) => {
               const isNext = next.name === p && next.jdn === jdn
               return (
                 <li
                   key={p} data-next={isNext || undefined}
-                  className={`grid grid-cols-[1fr_auto] items-baseline px-2 py-2 sm:px-3.5 sm:py-2.5 ${isNext ? 'bg-accent text-accent-content' : 'bg-base-100'}`}
+                  className={`grid grid-cols-[1fr_auto] items-baseline rounded-field px-2.5 py-1.5 sm:px-4 sm:py-3 ${isNext ? 'bg-accent text-accent-content' : ''}`}
                 >
                   <span>{prayer(p, jdn)}</span>
-                  {/* The Arabic name too, unless the first name is already in that script. Three across leave no room on narrow phones. */}
-                  {!text.rtl && <span className={`hidden font-display text-sm min-[385px]:inline sm:text-base ${isNext ? '' : 'text-muted'}`} lang="ar" dir="rtl">{textFor('ar').prayer(p, jdn)}</span>}
-                  <time className={`col-span-full text-xl whitespace-nowrap sm:text-2xl ${p === 'sunrise' && !isNext ? 'text-muted' : 'font-semibold'}`}>{time(today.times[p])}</time>
+                  {/* The Arabic name too, unless the first name is already in that script. Three across leave no room on phones. */}
+                  {!text.rtl && <span className={`hidden font-display text-sm min-[430px]:inline sm:text-base ${isNext ? '' : 'text-muted'}`} lang="ar" dir="rtl">{textFor('ar').prayer(p, jdn)}</span>}
+                  <time className={`col-span-full text-xl whitespace-nowrap max-[359px]:text-base sm:text-2xl xl:text-3xl ${p === 'sunrise' && !isNext ? 'text-muted' : 'font-semibold'}`}>{time(today.times[p])}</time>
                 </li>
               )
             })}
           </ol>
         </div>
-        <div className="sm:col-start-2 sm:row-start-1">
+        <div className="max-sm:bg-ground max-sm:px-4 max-sm:pb-5 max-sm:pt-3 sm:col-start-2 sm:row-start-1 sm:pe-8 sm:pt-8 sm:pb-3">
           <p className="mb-1.5 text-2xl font-medium">
             <time>{text.time(now, city.zone, hour12, true)}</time>{' '}
             <small className="text-sm font-normal text-muted"><bdi dir="ltr">{utcOffset(now, city.zone)}</bdi></small>
@@ -136,8 +136,8 @@ export function Today({ city, calc, method, hijri, hour12, atMaghrib, seasons }:
             <dd>{number(Math.floor(now / 1000))}</dd>
           </dl>
         </div>
-      </div>
-      <p className="mt-4 flex flex-wrap items-center sm:mt-2 gap-x-5">
+      </SkyPanel>
+      <p className="mt-3 flex flex-wrap items-center gap-x-5 sm:px-8">
         <span><span className="text-muted">{t.today.madhab}</span> <strong className="font-semibold">{t.madhabs[calc.madhab]}</strong></span>
         <span><span className="text-muted">{t.today.method}</span> <strong className="font-semibold">{method}</strong></span>
         <a className="link inline-flex min-h-control items-center underline-offset-4 hover:decoration-2" href="#methods">{t.today.changeMethod}</a>
@@ -148,12 +148,12 @@ export function Today({ city, calc, method, hijri, hour12, atMaghrib, seasons }:
         </Notice>
       )}
 
-      <div className="mt-8 grid gap-x-10 gap-y-8 md:grid-cols-2">
-        <div className="grid grid-cols-[5.25rem_minmax(0,1fr)] items-start gap-x-3.5">
+      <div className="mt-6 grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-[5.25rem_minmax(0,1fr)] items-start gap-x-4 rounded-box bg-base-100 p-4 sm:gap-x-6 sm:p-8">
           <SkyDial body="sun" position={sun} size={84} />
           <div>
             <h2 className="text-lg">{t.today.daylight}</h2>
-            <p className="text-xl font-semibold">{text.duration(today.daylight)}</p>
+            <p className="text-3xl font-medium tracking-tight">{text.duration(today.daylight)}</p>
             <p className="text-sm text-muted">
               {today.daylight === 0 ? t.today.noSunrise
                 : today.daylight === 86_400_000 ? t.today.noSunset
@@ -162,21 +162,21 @@ export function Today({ city, calc, method, hijri, hour12, atMaghrib, seasons }:
             <SkyNow body="sun" position={sun} />
           </div>
         </div>
-        <div className="grid grid-cols-[5.25rem_minmax(0,1fr)] items-start gap-x-3.5">
+        <div className="grid grid-cols-[5.25rem_minmax(0,1fr)] items-start gap-x-4 rounded-box bg-base-100 p-4 sm:gap-x-6 sm:p-8">
           <div className="grid justify-items-center gap-1">
             <Moon elongation={elongation} south={city.lat < 0} size={40} />
             <SkyDial body="moon" position={moonInSky} size={84} />
           </div>
           <div>
             <h2 className="text-lg">{t.today.moon}</h2>
-            <p className="text-xl font-semibold">{text.moon(moon.phase)}</p>
+            <p className="text-3xl font-medium tracking-tight">{text.moon(moon.phase)}</p>
             <p className="text-sm text-muted">{fill(t.today.moonLit, { percent: Math.round(illumination(elongation) * 100), first: coming[0]!, second: coming[1]! })}</p>
             <SkyNow body="moon" position={moonInSky} />
           </div>
         </div>
       </div>
 
-      <dl className="mt-8 flex flex-wrap gap-x-8 gap-y-2.5 border-t border-base-300 pt-5">
+      <dl className="mt-8 flex flex-wrap justify-between gap-x-8 gap-y-4 sm:px-8">
         {facts.map(([label, value]) => (
           <div key={label}><dt className="text-sm">{label}</dt><dd>{value}</dd></div>
         ))}

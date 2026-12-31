@@ -41,7 +41,7 @@ export function CurrentLocation({ onFound }: { onFound: (p: CustomPlace) => void
   return (
     <div className="mb-6 grid justify-items-start gap-2 border-b border-base-300 pb-6">
       {/* Not disabled while it searches, because that would drop the keyboard focus. */}
-      <button type="button" className="btn btn-outline" aria-disabled={state === 'locating'} onClick={locate}>
+      <button type="button" className="btn btn-soft" aria-disabled={state === 'locating'} onClick={locate}>
         {state === 'locating' ? t.location.locating : t.location.useCurrent}
       </button>
       <p className="text-sm text-muted">{t.location.currentHint}</p>

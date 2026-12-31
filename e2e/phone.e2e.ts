@@ -66,3 +66,29 @@ test('a city can be picked by touch', async ({ page }) => {
   await page.getByRole('option', { name: /^Cairo/ }).first().tap()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Cairo')
 })
+
+test('the menu is a bar at the bottom that never covers what has focus', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 })
+  await open(page)
+  const menu = page.getByRole('navigation', { name: 'Main' })
+  const top = async () => (await menu.boundingBox())!.y
+  expect(await top()).toBeGreaterThan(560)
+  // The six times are all above it.
+  const isha = page.getByRole('region', { name: 'Today' }).getByRole('listitem').last()
+  const box = (await isha.boundingBox())!
+  expect(box.y + box.height).toBeLessThanOrEqual(await top())
+  await menu.getByRole('link', { name: 'Calendar' }).tap()
+  for (const day of ['1', '8', '15', '22', '29']) {
+    await page.getByRole('button', { name: new RegExp(`Gregorian ${day} December`) }).focus()
+    const focused = await page.locator(':focus').boundingBox()
+    expect(focused!.y + focused!.height).toBeLessThanOrEqual(await top())
+  }
+  // The end of the page can be read too.
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  const credits = (await page.getByText('GeoNames').boundingBox())!
+  expect(credits.y + credits.height).toBeLessThanOrEqual(await top())
+  // On its side, a phone has no height to spare, so the menu goes back to the top.
+  await page.setViewportSize({ width: 667, height: 375 })
+  await page.evaluate(() => window.scrollTo(0, 0))
+  expect(await top()).toBeLessThan(200)
+})

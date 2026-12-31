@@ -12,11 +12,16 @@ import { useCities, useSpellings } from './hooks.ts'
 import { calcOptions, methodId, useSettings } from './settings.ts'
 import { TextContext, rich, textFor } from './text.tsx'
 
+/** Each icon is a small version of what the page draws or explains. */
 const PAGES = [
-  { hash: '#times', id: 'times' },
-  { hash: '#calendar', id: 'calendar' },
-  { hash: '#qibla', id: 'qibla' },
-  { hash: '#methods', id: 'methods' },
+  // The sun on its path over the horizon.
+  { hash: '#times', id: 'times', icon: <><path d="M2 19.5H22M3.5 15.5A8.6 8.6 0 0 1 7.6 9M16.4 9a8.6 8.6 0 0 1 4.1 6.5" strokeLinecap="round" /><circle cx={12} cy={8} r={4} fill="currentColor" stroke="none" /></> },
+  // A month with one day chosen.
+  { hash: '#calendar', id: 'calendar', icon: <><rect x={3} y={4} width={18} height={17} rx={3} /><path d="M3 9.5H21" /><rect x={12.5} y={13} width={5} height={5} rx={1} fill="currentColor" stroke="none" /></> },
+  // The arrow of the compass.
+  { hash: '#qibla', id: 'qibla', icon: <path d="M20 4L13.5 21L11 13L3 10.5Z" fill="currentColor" strokeLinejoin="round" /> },
+  // The angle of the sun under the horizon, which is how the methods differ.
+  { hash: '#methods', id: 'methods', icon: <><path d="M21.5 5H3L17 20" strokeLinecap="round" strokeLinejoin="round" /><path d="M14.5 5a11.5 11.5 0 0 1-3.6 8.4" /></> },
 ] as const
 const onHash = (notify: () => void) => {
   window.addEventListener('hashchange', notify)
@@ -94,28 +99,32 @@ export function App() {
   return (
     <TextContext value={text}>
       {/* With a TableBox (data-fill) on the page, the table gets the height that is left and the page doesn't scroll. */}
-      <div className="group/page mx-auto max-w-[65rem] px-3.5 pt-5 pb-8 sm:pt-8 has-[[data-fill]]:flex has-[[data-fill]]:min-h-dvh has-[[data-fill]]:flex-col sm:px-6">
-        <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
-          <div className="flex flex-wrap items-baseline gap-x-2.5 leading-tight max-sm:flex-[1_1_min-content]">
-            <h1>{city.name}</h1>
-            <p className="text-muted">{text.area(city)}</p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <button className="btn btn-outline max-sm:px-2.5" onClick={() => setOpen('location')}>{t.app.changeLocation}</button>
-            <button className="btn btn-outline max-sm:px-2.5" onClick={() => setOpen('settings')}>{t.app.settings}</button>
-          </div>
-        </header>
-        {/* A line and not a filled block, so the menu doesn't look like the option rows on the pages. */}
-        <nav className="mt-3 flex justify-between gap-1 border-b border-base-300 sm:mt-4 sm:justify-start sm:gap-8" aria-label={t.app.menu}>
-          {PAGES.map((p) => (
-            <a
-              key={p.hash} href={p.hash} aria-current={p.hash === page ? 'page' : undefined}
-              className="-mb-px flex min-h-12 min-w-11 items-center justify-center border-b-3 border-transparent pt-0.5 font-display text-base font-medium whitespace-nowrap text-muted hover:border-neutral hover:text-base-content active:text-base-content aria-[current=page]:border-primary aria-[current=page]:text-base-content max-[359px]:text-sm sm:text-lg"
-            >
-              {t.pages[p.id]}
-            </a>
-          ))}
-        </nav>
+      <div className="group/page mx-auto max-w-[72rem] px-3.5 pt-4 pb-8 bar:pb-24 sm:pt-6 has-[[data-fill]]:flex has-[[data-fill]]:min-h-dvh has-[[data-fill]]:flex-col sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
+          <header className="flex flex-wrap items-center gap-x-6 gap-y-1.5 max-sm:w-full max-sm:justify-between max-sm:gap-x-4">
+            <div className="flex flex-wrap items-baseline gap-x-2.5 leading-tight max-sm:flex-[1_1_min-content]">
+              <h1>{city.name}</h1>
+              <p className="text-muted">{text.area(city)}</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button className="btn btn-soft max-sm:px-3" onClick={() => setOpen('location')}>{t.app.changeLocation}</button>
+              <button className="btn btn-soft max-sm:px-3" onClick={() => setOpen('settings')}>{t.app.settings}</button>
+            </div>
+          </header>
+          <nav className="flex gap-1 max-sm:w-full bar:fixed bar:inset-x-0 bar:bottom-0 bar:z-10 bar:gap-0 bar:border-t bar:border-base-300 bar:bg-base-100 bar:px-1 bar:pb-[env(safe-area-inset-bottom)]" aria-label={t.app.menu}>
+            {PAGES.map((p) => (
+              <a
+                key={p.hash} href={p.hash} aria-current={p.hash === page ? 'page' : undefined}
+                className="group/link flex min-h-control min-w-11 items-center justify-center gap-2 rounded-field px-3 font-medium whitespace-nowrap text-muted hover:text-base-content active:underline aria-[current=page]:font-semibold aria-[current=page]:text-base-content max-sm:flex-1 max-sm:flex-col max-sm:gap-0.5 max-sm:px-0 max-sm:py-2 max-sm:text-xs sm:hover:bg-base-300 sm:aria-[current=page]:bg-primary sm:aria-[current=page]:text-primary-content max-sm:focus-visible:-outline-offset-3!"
+              >
+                <span className="grid place-items-center rounded-full max-sm:h-7 max-sm:w-14 max-sm:group-hover/link:bg-base-300/50 max-sm:group-aria-[current=page]/link:bg-primary max-sm:group-aria-[current=page]/link:text-primary-content">
+                  <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">{p.icon}</svg>
+                </span>
+                {t.pages[p.id]}
+              </a>
+            ))}
+          </nav>
+        </div>
 
         <main className="has-[[data-fill]]:flex has-[[data-fill]]:flex-1 has-[[data-fill]]:flex-col">
           {page === '#times' && <Today {...shared} method={method} />}
@@ -124,7 +133,7 @@ export function App() {
           {page === '#methods' && <Methods city={city} calc={calc} hijri={hijri} settings={settings} update={update} />}
         </main>
 
-        <footer className="mt-12 text-sm text-muted group-has-[[data-fill]]/page:mt-5">
+        <footer className="mt-12 text-sm text-muted group-has-[[data-fill]]/page:mt-5 sm:px-8 sm:group-has-[[data-fill]]/page:px-5">
           <p>{fill(t.app.footer, { method })}</p>
           <p>{rich(t.app.credits, { source: <bdi dir="ltr">GeoNames, CC BY 4.0</bdi> })}</p>
         </footer>

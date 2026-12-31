@@ -54,7 +54,7 @@ export function Methods({ city, calc, hijri, settings, update }: Props) {
           <tbody>
             {METHOD_GROUPS.map((group) => (
               <Fragment key={group}>
-                <tr data-group><th colSpan={8} scope="colgroup" className="pt-4 font-display text-lg font-medium"><span className="sticky start-3">{t.methodGroups[group]}</span></th></tr>
+                <tr data-group><th colSpan={8} scope="colgroup" className="pt-4 font-display text-lg font-medium"><span className="sticky start-3 sm:start-5">{t.methodGroups[group]}</span></th></tr>
                 {data.filter((d) => METHODS[d.id].group === group).map((d) => (
                   <tr key={d.id} aria-current={d.id === active || undefined} className={d.id === active ? 'bg-base-300' : undefined}>
                     <th scope="row" className={`sticky start-0 z-1 max-sm:min-w-38 max-sm:whitespace-normal ${d.id === active ? 'bg-base-300' : 'bg-base-100'}`}>
@@ -65,7 +65,7 @@ export function Methods({ city, calc, hijri, settings, update }: Props) {
                     <td>
                       {d.id === active
                         ? t.methods.inUse
-                        : <button className="btn btn-outline btn-sm pointer-coarse:min-h-control" aria-label={fill(t.methods.useMethod, { method: t.methodNames[d.id] })} onClick={() => update({ method: d.id === usual ? 'auto' : d.id })}>{t.methods.use}</button>}
+                        : <button className="btn btn-soft btn-sm pointer-coarse:min-h-control" aria-label={fill(t.methods.useMethod, { method: t.methodNames[d.id] })} onClick={() => update({ method: d.id === usual ? 'auto' : d.id })}>{t.methods.use}</button>}
                     </td>
                   </tr>
                 ))}
