@@ -13,6 +13,7 @@
     "allowImportingTsExtensions": true,
     "skipLibCheck": true,
     "noEmit": true,
+    "paths": { "@/*": ["./src/*"] },
     "types": ["vite/client", "bun"]
   },
   "include": ["src", "tests", "e2e", "scripts", "*.config.ts"]

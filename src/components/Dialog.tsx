@@ -1,5 +1,7 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { Dialog as DialogPrimitive } from 'radix-ui'
+import { useState, type ReactNode } from 'react'
 import { useText } from '../text.tsx'
+import { Button } from './ui/button.tsx'
 
 interface Props {
   title: string
@@ -14,45 +16,34 @@ interface Props {
 /** A centred window; on phones, a sheet from the bottom edge, as wide as the screen. */
 export function Dialog({ title, note, onClose, footer, children }: Props) {
   const { t } = useText()
-  const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
-    const el = ref.current!
-    const opener = document.activeElement as HTMLElement | null
-    if (!el.open) el.showModal()
-    // React drops the autofocus attribute, so the browser would focus the Close button.
-    el.querySelector<HTMLElement>('[data-autofocus]')?.focus()
-    return () => {
-      el.close()
-      // React has already removed the dialog by now, so the browser can't hand focus back itself.
-      opener?.focus()
-    }
-  }, [])
+  // The buttons that open a dialog are in the page header, outside Radix, so it can't find the way back itself.
+  const [opener] = useState(() => document.activeElement as HTMLElement | null)
   return (
-    // Clicking outside is a shortcut; Escape and the Close button do the same.
-    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
-    <dialog
-      ref={ref}
-      className="modal modal-bottom transition-none sm:modal-middle"
-      aria-label={title}
-      onCancel={(e) => { e.preventDefault(); onClose() }}
-      onMouseDown={(e) => {
-        if (e.target !== ref.current) return
-        // Otherwise the press moves focus to the page, after it was handed back to the opener.
-        e.preventDefault()
-        onClose()
-      }}
-    >
-      <div className="modal-box flex max-h-[calc(100dvh-3rem)] flex-col overflow-hidden border border-neutral bg-base-200 p-0 shadow-none transition-none sm:max-w-2xl">
-        <div className="flex items-start justify-between gap-4 border-b border-base-300 px-4 py-4 sm:px-8 sm:py-5">
-          <div>
-            <h2>{title}</h2>
-            <p className="mt-1 text-muted">{note}</p>
+    <DialogPrimitive.Root open onOpenChange={(open) => !open && onClose()}>
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Overlay data-slot="dialog-overlay" className="fixed inset-0 z-40 bg-black/50" />
+        <DialogPrimitive.Content
+          data-slot="dialog-content"
+          className="fixed inset-x-0 bottom-0 z-40 flex max-h-[calc(100dvh-3rem)] flex-col overflow-hidden rounded-t-xl border border-input bg-background sm:inset-0 sm:m-auto sm:h-fit sm:max-w-2xl sm:rounded-xl"
+          onOpenAutoFocus={(e) => {
+            const field = (e.currentTarget as HTMLElement).querySelector<HTMLElement>('[data-autofocus]')
+            if (!field) return
+            e.preventDefault()
+            field.focus()
+          }}
+          onCloseAutoFocus={(e) => { e.preventDefault(); opener?.focus() }}
+        >
+          <div className="flex items-start justify-between gap-4 border-b px-4 py-4 sm:px-8 sm:py-6">
+            <div>
+              <DialogPrimitive.Title>{title}</DialogPrimitive.Title>
+              <DialogPrimitive.Description className="mt-1.5 text-muted-foreground">{note}</DialogPrimitive.Description>
+            </div>
+            <DialogPrimitive.Close asChild><Button variant="outline">{t.app.close}</Button></DialogPrimitive.Close>
           </div>
-          <button className="btn btn-outline" onClick={onClose}>{t.app.close}</button>
-        </div>
-        <div className="min-h-0 overflow-y-auto px-4 py-6 sm:px-8 sm:py-7">{children}</div>
-        {footer && <div className="border-t border-base-300 bg-base-100 px-4 py-3 sm:px-8 sm:py-4">{footer}</div>}
-      </div>
-    </dialog>
+          <div className="min-h-0 overflow-y-auto px-4 py-6 sm:px-8 sm:py-8">{children}</div>
+          {footer && <div className="border-t bg-card px-4 py-3 sm:px-8 sm:py-4">{footer}</div>}
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
   )
 }

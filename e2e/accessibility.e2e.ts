@@ -63,6 +63,26 @@ test('dialogs close with Escape, Close and a click outside, and give focus back'
   }
 })
 
+test('a select works with the keyboard, and Escape closes only its list', async ({ page }) => {
+  await open(page)
+  await page.getByRole('button', { name: 'Settings' }).click()
+  const madhab = page.getByRole('combobox', { name: 'Madhab' })
+  await madhab.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('option', { name: 'Shafi’i' })).toBeFocused()
+  await expectAccessible(page)
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('option')).toHaveCount(0)
+  await expect(madhab).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('option', { name: 'Shafi’i' })).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await expect(page.getByRole('option', { name: 'Maliki' })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(madhab).toHaveText('Maliki')
+  await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible()
+})
+
 test('arrow keys walk through the calendar, into other months too', async ({ page }) => {
   await open(page, 'calendar')
   const day = (date: string) => page.getByRole('button', { name: new RegExp(`Gregorian ${date},`) })

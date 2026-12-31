@@ -5,7 +5,9 @@ import { rich, useText } from '../text.tsx'
 import { CoordinatesForm } from './CoordinatesForm.tsx'
 import { CurrentLocation } from './CurrentLocation.tsx'
 import { Dialog } from './Dialog.tsx'
-import { Field, Segments } from './ui.tsx'
+import { Field, Segments } from './controls.tsx'
+import { Button } from './ui/button.tsx'
+import { Input } from './ui/input.tsx'
 
 type Mode = 'list' | 'coordinates'
 
@@ -29,7 +31,7 @@ export function LocationDialog({ current, isCustom, customPlace, onPick, onCusto
     <Dialog
       title={t.app.changeLocation} onClose={onClose}
       note={rich(t.location.nowShowing, {
-        city: <strong className="font-semibold text-base-content">{current.name}</strong>, country: country(current),
+        city: <strong className="font-semibold text-foreground">{current.name}</strong>, country: country(current),
       })}
     >
       <CurrentLocation onFound={onCustom} />
@@ -60,23 +62,25 @@ function CityList({ current, onPick, onNoMatch }: { current: City; onPick: (c: C
   return (
     <>
       <Field label={t.location.search} hint={fill(t.location.searchHint, { count: number(total, 0, true) })}>
-        <input
-          className="input w-full border-neutral text-base"
-          data-autofocus
-          role="combobox"
-          aria-expanded="true"
-          aria-controls="city-results"
-          aria-activedescendant={results[index] && `city-${results[index].id}`}
-          value={term}
-          onChange={(e) => { setTerm(e.target.value); setActive(0) }}
-          onKeyDown={(e) => {
-            if (e.key === 'ArrowDown') setActive(Math.min(index + 1, results.length - 1))
-            else if (e.key === 'ArrowUp') setActive(Math.max(index - 1, 0))
-            else if (e.key === 'Enter' && results[index]) onPick(results[index])
-            else return
-            e.preventDefault()
-          }}
-        />
+        {(ties) => (
+          <Input
+            {...ties}
+            data-autofocus
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="city-results"
+            aria-activedescendant={results[index] && `city-${results[index].id}`}
+            value={term}
+            onChange={(e) => { setTerm(e.target.value); setActive(0) }}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowDown') setActive(Math.min(index + 1, results.length - 1))
+              else if (e.key === 'ArrowUp') setActive(Math.max(index - 1, 0))
+              else if (e.key === 'Enter' && results[index]) onPick(results[index])
+              else return
+              e.preventDefault()
+            }}
+          />
+        )}
       </Field>
       {results.length > 0 && <h3 className="mt-6 mb-2">{term.trim() ? t.location.matching : fill(t.location.citiesIn, { country: country(current) })}</h3>}
       <ul id="city-results" className="-mx-3 h-[min(22rem,42dvh)] overflow-y-auto empty:hidden" role="listbox" aria-label={t.location.cities} ref={list}>
@@ -88,7 +92,7 @@ function CityList({ current, onPick, onNoMatch }: { current: City; onPick: (c: C
             id={`city-${c.id}`}
             role="option"
             aria-selected={i === index}
-            className="flex min-h-14 items-center justify-between gap-4 rounded-field px-3 py-2 leading-snug active:underline aria-selected:bg-primary aria-selected:text-primary-content"
+            className="flex min-h-14 items-center justify-between gap-4 rounded-md px-3 py-2 leading-snug active:underline aria-selected:bg-primary aria-selected:text-primary-foreground"
             onMouseMove={() => i !== index && setActive(i)}
             onClick={() => onPick(c)}
           >
@@ -107,7 +111,7 @@ function CityList({ current, onPick, onNoMatch }: { current: City; onPick: (c: C
               : isError ? t.location.searchFailed
               : fill(t.location.noMatch, { term })}
           </p>
-          {!isPending && <button className="btn btn-outline" onClick={onNoMatch}>{t.location.enterCoordinates}</button>}
+          {!isPending && <Button variant="outline" onClick={onNoMatch}>{t.location.enterCoordinates}</Button>}
         </div>
       )}
     </>

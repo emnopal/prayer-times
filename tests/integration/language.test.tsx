@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import { expect, test } from 'bun:test'
-import { KEY, renderApp, saved, shownTimes } from './app.tsx'
+import { KEY, choose, renderApp, saved, shownTimes } from './app.tsx'
 
 const html = document.documentElement
 
@@ -8,7 +8,7 @@ test('the language changes at once, is saved, and sets the reading direction', a
   const user = await renderApp()
   expect([html.lang, html.dir]).toEqual(['en', 'ltr'])
   await user.click(screen.getByRole('button', { name: 'Settings' }))
-  await user.selectOptions(screen.getByRole('combobox', { name: 'Language' }), 'العربية')
+  await choose(user, screen.getByRole('combobox', { name: 'Language' }), 'العربية')
   // The English word stays, for anyone who picked the wrong language.
   expect(screen.getByRole('dialog', { name: 'الإعدادات' })).toBeTruthy()
   expect(screen.getByRole('combobox', { name: 'اللغة (Language)' })).toBeTruthy()
@@ -16,7 +16,7 @@ test('the language changes at once, is saved, and sets the reading direction', a
   expect(saved().language).toBe('ar')
   expect(document.title).toBe('المواقيت، Jakarta')
 
-  await user.selectOptions(screen.getByRole('combobox', { name: 'اللغة (Language)' }), 'Bahasa Indonesia')
+  await choose(user, screen.getByRole('combobox', { name: 'اللغة (Language)' }), 'Bahasa Indonesia')
   expect([html.lang, html.dir]).toEqual(['id', 'ltr'])
   expect(screen.getByRole('dialog', { name: 'Pengaturan' })).toBeTruthy()
 })

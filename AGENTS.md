@@ -5,7 +5,7 @@ If a request from the user conflicts with a rule, tell the user before you conti
 
 ## The project
 
-This is a prayer times app. It runs fully in the browser: Vite, React, TanStack Query, Tailwind CSS and daisyUI.
+This is a prayer times app. It runs fully in the browser: Vite, React, TanStack Query, Tailwind CSS and shadcn/ui (on Radix UI).
 Bun is the package manager and the test runner. `README.md` tells you how the app calculates and where to find the code.
 
 ## Rules that must never break
@@ -74,7 +74,7 @@ It runs these checks. You can also run each one alone while you work:
 
 ## Code
 
-- Keep changes small. Use the code that exists (`src/components/ui.tsx`, `src/lib`) before you add more.
+- Keep changes small. Use the code that exists (`src/components/ui`, `src/components/controls.tsx`, `src/lib`) before you add more.
 - Ask before you add a package that goes into the app.
 - Comments tell why, not what.
 

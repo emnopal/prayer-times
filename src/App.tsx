@@ -1,3 +1,4 @@
+import { Direction } from 'radix-ui'
 import { useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { CalendarSection } from './components/CalendarSection.tsx'
 import { LocationDialog } from './components/LocationDialog.tsx'
@@ -5,6 +6,7 @@ import { Methods } from './components/Methods.tsx'
 import { Qibla } from './components/Qibla.tsx'
 import { SettingsDialog } from './components/SettingsDialog.tsx'
 import { Today } from './components/Today.tsx'
+import { Button } from './components/ui/button.tsx'
 import { customCity, defaultCity, type City } from './lib/cities.ts'
 import { sunAltitude } from './lib/prayer.ts'
 import { skyColour } from './lib/sky.ts'
@@ -73,7 +75,7 @@ export function App() {
       <main className="mx-auto my-[20vh] grid max-w-lg justify-items-start gap-4 p-4">
         <h1>{t.app.citiesFailed}</h1>
         <p>{t.app.citiesFailedHelp}</p>
-        <button className="btn btn-primary" onClick={() => location.reload()}>{t.app.reload}</button>
+        <Button onClick={() => location.reload()}>{t.app.reload}</Button>
       </main>
     )
   if (!city)
@@ -92,50 +94,53 @@ export function App() {
 
   return (
     <TextContext value={text}>
-      {/* With a TableBox (data-fill) on the page, the table gets the height that is left and the page doesn't scroll. */}
-      <div className="group/page mx-auto max-w-[65rem] px-3.5 pt-5 pb-8 has-[[data-fill]]:flex has-[[data-fill]]:min-h-dvh has-[[data-fill]]:flex-col sm:px-6">
-        <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
-          <div className="flex flex-wrap items-baseline gap-x-2.5 leading-tight max-sm:flex-[1_1_min-content]">
-            <h1>{city.name}</h1>
-            <p className="text-muted">{text.area(city)}</p>
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            <button className="btn btn-outline max-sm:px-2.5" onClick={() => setOpen('location')}>{t.app.changeLocation}</button>
-            <button className="btn btn-outline max-sm:px-2.5" onClick={() => setOpen('settings')}>{t.app.settings}</button>
-          </div>
-        </header>
-        <nav className="tabs tabs-box mt-3 flex-nowrap bg-base-300 sm:gap-1 p-1 shadow-none sm:w-fit" aria-label={t.app.menu}>
-          {PAGES.map((p) => (
-            <a
-              key={p.hash} href={p.hash} aria-current={p.hash === page ? 'page' : undefined}
-              className={`tab flex-auto px-1.5 font-display text-base whitespace-nowrap active:underline max-[359px]:px-1 max-[359px]:text-sm sm:px-6 sm:text-lg ${p.hash === page ? 'bg-primary font-medium text-primary-content hover:text-primary-content' : 'text-base-content hover:bg-base-100'}`}
-            >
-              {t.pages[p.id]}
-            </a>
-          ))}
-        </nav>
+      <Direction.Provider dir={text.rtl ? 'rtl' : 'ltr'}>
+        {/* With a TableBox (data-fill) on the page, the table gets the height that is left and the page doesn't scroll. */}
+        <div className="group/page mx-auto max-w-[65rem] px-3.5 pt-5 pb-8 sm:pt-8 has-[[data-fill]]:flex has-[[data-fill]]:min-h-dvh has-[[data-fill]]:flex-col sm:px-6">
+          <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
+            <div className="flex flex-wrap items-baseline gap-x-2.5 leading-tight max-sm:flex-[1_1_min-content]">
+              <h1>{city.name}</h1>
+              <p className="text-muted-foreground">{text.area(city)}</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" className="max-sm:px-2.5" onClick={() => setOpen('location')}>{t.app.changeLocation}</Button>
+              <Button variant="outline" className="max-sm:px-2.5" onClick={() => setOpen('settings')}>{t.app.settings}</Button>
+            </div>
+          </header>
+          {/* A line and not a filled block, so the menu doesn't look like the option rows on the pages. */}
+          <nav className="mt-3 flex justify-between gap-1 border-b sm:mt-4 sm:justify-start sm:gap-8" aria-label={t.app.menu}>
+            {PAGES.map((p) => (
+              <a
+                key={p.hash} href={p.hash} aria-current={p.hash === page ? 'page' : undefined}
+                className="-mb-px flex min-h-12 min-w-control items-center justify-center border-b-3 border-transparent pt-0.5 font-display text-base font-medium whitespace-nowrap text-muted-foreground transition-colors hover:border-input hover:text-foreground active:text-foreground aria-[current=page]:border-primary aria-[current=page]:text-foreground max-[359px]:text-sm sm:text-lg"
+              >
+                {t.pages[p.id]}
+              </a>
+            ))}
+          </nav>
 
-        <main className="has-[[data-fill]]:flex has-[[data-fill]]:flex-1 has-[[data-fill]]:flex-col">
-          {page === '#times' && <Today {...shared} method={method} />}
-          {page === '#calendar' && <CalendarSection key={`${city.id} ${city.zone}`} {...shared} />}
-          {page === '#qibla' && <Qibla city={city} hour12={settings.hour12} />}
-          {page === '#methods' && <Methods city={city} calc={calc} hijri={hijri} settings={settings} update={update} />}
-        </main>
+          <main className="has-[[data-fill]]:flex has-[[data-fill]]:flex-1 has-[[data-fill]]:flex-col">
+            {page === '#times' && <Today {...shared} method={method} />}
+            {page === '#calendar' && <CalendarSection key={`${city.id} ${city.zone}`} {...shared} />}
+            {page === '#qibla' && <Qibla city={city} hour12={settings.hour12} />}
+            {page === '#methods' && <Methods city={city} calc={calc} hijri={hijri} settings={settings} update={update} />}
+          </main>
 
-        <footer className="mt-9 text-sm text-muted group-has-[[data-fill]]/page:mt-5">
-          <p>{fill(t.app.footer, { method })}</p>
-          <p>{rich(t.app.credits, { source: <bdi dir="ltr">GeoNames, CC BY 4.0</bdi> })}</p>
-        </footer>
+          <footer className="mt-12 text-sm text-muted-foreground group-has-[[data-fill]]/page:mt-5">
+            <p>{fill(t.app.footer, { method })}</p>
+            <p>{rich(t.app.credits, { source: <bdi dir="ltr">GeoNames, CC BY 4.0</bdi> })}</p>
+          </footer>
 
-        {open === 'location' && (
-          <LocationDialog
-            current={city} isCustom={useCustomPlace} customPlace={customPlace} onClose={close}
-            onPick={(c) => { update({ cityId: c.id, useCustomPlace: false }); close() }}
-            onCustom={(p) => { update({ customPlace: p, useCustomPlace: true }); close() }}
-          />
-        )}
-        {open === 'settings' && <SettingsDialog settings={settings} update={update} city={city} onClose={close} />}
-      </div>
+          {open === 'location' && (
+            <LocationDialog
+              current={city} isCustom={useCustomPlace} customPlace={customPlace} onClose={close}
+              onPick={(c) => { update({ cityId: c.id, useCustomPlace: false }); close() }}
+              onCustom={(p) => { update({ customPlace: p, useCustomPlace: true }); close() }}
+            />
+          )}
+          {open === 'settings' && <SettingsDialog settings={settings} update={update} city={city} onClose={close} />}
+        </div>
+      </Direction.Provider>
     </TextContext>
   )
 }

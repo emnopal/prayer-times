@@ -1,6 +1,7 @@
-import { KEY, MORNING, TROMSO, renderApp, saved, shownTimes } from './app.tsx'
+import { KEY, MORNING, TROMSO, choose, renderApp, saved, shownTimes } from './app.tsx'
 import { act, screen, waitFor, within } from '@testing-library/react'
 import { afterAll, describe, expect, setSystemTime, spyOn, test } from 'bun:test'
+import en from '../../src/locales/en.json'
 
 afterAll(() => { setSystemTime() })
 
@@ -78,16 +79,16 @@ describe('settings', () => {
     await screen.findByRole('timer')
     const dialog = await open(user)
 
-    await user.selectOptions(dialog.getByRole('combobox', { name: /^Madhab/ }), 'hanafi')
+    await choose(user, dialog.getByRole('combobox', { name: 'Madhab' }), 'Hanafi')
     await waitFor(() => expect(shownTimes()[3]! > '16:00').toBe(true))
     expect(shownTimes()[2]).toBe('11:55')
 
-    await user.selectOptions(dialog.getByRole('combobox', { name: /^Calculation method/ }), 'isna')
+    await choose(user, dialog.getByRole('combobox', { name: 'Calculation method' }), en.methodNames.isna)
     // ISNA's 15° puts Fajr later and Isha earlier than Kemenag's 20° and 18°.
     await waitFor(() => expect(shownTimes()[0]! > '04:30').toBe(true))
     expect(shownTimes()[5]! < '19:20').toBe(true)
 
-    await user.selectOptions(dialog.getByRole('combobox', { name: /^Calculation method/ }), 'auto')
+    await choose(user, dialog.getByRole('combobox', { name: 'Calculation method' }), 'Automatic: Kemenag, Indonesia')
     await waitFor(() => expect(shownTimes()[0]).toBe('04:14'))
     await user.click(dialog.getByText('Times differ from your mosque?'))
     const fajr = dialog.getByRole('textbox', { name: 'Fajr' })
@@ -121,8 +122,19 @@ describe('settings', () => {
     }
     await user.click(dialog.getByRole('button', { name: '6:30 PM' }))
     await waitFor(() => expect(shownTimes()[4]).toBe('6:09 PM'))
-    await user.selectOptions(dialog.getByRole('combobox', { name: /^Shift the Hijri date/ }), '1')
-    await waitFor(() => expect(screen.getByRole('region', { name: 'Today' }).textContent).toContain('16 Rajab 1448 AH'))
+    await choose(user, dialog.getByRole('combobox', { name: 'Shift the Hijri date' }), en.settings.oneLater)
+    await waitFor(() => expect(screen.getByRole('region', { name: 'Today', hidden: true }).textContent).toContain('16 Rajab 1448 AH'))
+  })
+
+  test('a switch saves at once, and its label works too', async () => {
+    const user = await renderApp()
+    const dialog = await open(user)
+    const maghrib = dialog.getByRole('switch', { name: en.settings.hijriAtMaghrib })
+    expect(maghrib.getAttribute('aria-checked')).toBe('true')
+    await user.click(maghrib)
+    expect(saved().hijriAtMaghrib).toBe(false)
+    await user.click(dialog.getByText(en.settings.hijriAtMaghrib))
+    expect(saved().hijriAtMaghrib).toBe(true)
   })
 
   test('the Sun theme takes the sky colour of the chosen city, and other themes do not', async () => {
@@ -144,7 +156,7 @@ describe('settings', () => {
     await user.click(screen.getByRole('button', { name: 'Pengaturan' }))
     await user.click(screen.getByRole('button', { name: 'Atur ulang semua pengaturan' }))
     expect(saved()).toMatchObject({ language: 'id', madhab: 'shafii', hour12: false, theme: 'system', hijriOffset: 0 })
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Jakarta')
+    expect(screen.getByRole('heading', { level: 1, hidden: true }).textContent).toBe('Jakarta')
   })
 
   test('a change in another tab shows here without being saved again', async () => {

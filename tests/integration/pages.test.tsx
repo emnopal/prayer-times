@@ -1,4 +1,4 @@
-import { TROMSO, renderApp, saved, shownTimes } from './app.tsx'
+import { TROMSO, choose, renderApp, saved, shownTimes } from './app.tsx'
 import { act, screen, waitFor, within } from '@testing-library/react'
 import { afterAll, describe, expect, setSystemTime, test } from 'bun:test'
 import { METHOD_IDS } from '../../src/lib/methods.ts'
@@ -18,7 +18,7 @@ describe('calendar', () => {
 
     await user.click(screen.getByRole('button', { name: 'Persian' }))
     expect(days()).toHaveLength(30)
-    expect(screen.getByRole<HTMLSelectElement>('combobox', { name: 'Month' }).selectedOptions[0]!.textContent).toBe('Dey')
+    expect(screen.getByRole('combobox', { name: 'Month' }).textContent).toBe('Dey')
     await user.click(screen.getByRole('button', { name: 'Hijri' }))
     expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Year' }).value).toBe('1448')
   })
@@ -28,7 +28,7 @@ describe('calendar', () => {
     await user.click(screen.getByRole('button', { name: 'Next month' }))
     expect(details()).toContain('24 January 2027')
     await user.click(screen.getByRole('button', { name: 'Previous month' }))
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Month' }), 'February')
+    await choose(user, screen.getByRole('combobox', { name: 'Month' }), 'February')
     const year = screen.getByRole('textbox', { name: 'Year' })
     await user.clear(year)
     await user.type(year, '2024{Enter}')

@@ -100,7 +100,7 @@ export function useSettings() {
     return () => window.removeEventListener('storage', sync)
   }, [])
   useLayoutEffect(() => {
-    // Without the attribute, daisyUI follows the device.
+    // Without the attribute, styles.css follows the device.
     if (settings.theme === 'system') delete document.documentElement.dataset.theme
     else document.documentElement.dataset.theme = settings.theme
   }, [settings.theme])

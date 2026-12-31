@@ -51,7 +51,8 @@ test('location and settings survive a reload', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Settings' }).click()
   await page.getByRole('button', { name: 'AMOLED' }).click()
-  await page.getByRole('combobox', { name: /^Madhab/ }).selectOption('hanbali')
+  await page.getByRole('combobox', { name: 'Madhab' }).click()
+  await page.getByRole('option', { name: 'Hanbali' }).click()
   await page.keyboard.press('Escape')
   await page.reload()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Makkah')
