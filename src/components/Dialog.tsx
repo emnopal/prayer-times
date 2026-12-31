@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'preact/compat'
+import { useLayoutEffect, useRef, type ReactNode } from 'preact/compat'
 import { useText } from '../text.tsx'
 
 interface Props {
@@ -15,7 +15,8 @@ interface Props {
 export function Dialog({ title, note, onClose, footer, children }: Props) {
   const { t } = useText()
   const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
+  // Before the paint, so that a key pressed at once goes to the dialog and not to the page.
+  useLayoutEffect(() => {
     const el = ref.current!
     const opener = document.activeElement as HTMLElement | null
     if (!el.open) el.showModal()
