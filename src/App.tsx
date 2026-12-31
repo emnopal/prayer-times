@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { useLayoutEffect, useMemo, useState, useSyncExternalStore } from 'preact/compat'
 import { CalendarSection } from './components/CalendarSection.tsx'
 import { LocationDialog } from './components/LocationDialog.tsx'
 import { Methods } from './components/Methods.tsx'
@@ -65,7 +65,7 @@ export function App() {
   }, [text, t])
 
   const pageLabel = t.pages[PAGES.find((p) => p.hash === page)!.id]
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.title = join([pageLabel, city?.name])
   }, [pageLabel, city, join])
 

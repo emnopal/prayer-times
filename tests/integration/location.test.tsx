@@ -1,5 +1,5 @@
 import { renderApp, saved } from './app.tsx'
-import { act, screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/preact'
 import { afterAll, afterEach, describe, expect, setSystemTime, test } from 'bun:test'
 
 afterAll(() => { setSystemTime() })

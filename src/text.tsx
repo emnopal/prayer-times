@@ -1,5 +1,5 @@
 /** Everything the app says, in the chosen language. The words are in src/locales; see the README there. */
-import { Fragment, createContext, use, type ReactNode } from 'react'
+import { Fragment, createContext, use, type ReactNode } from 'preact/compat'
 import { isJummah, weekdayOf, type CalendarId, type YMD } from './lib/calendars.ts'
 import type { City } from './lib/cities.ts'
 import type { Method } from './lib/methods.ts'

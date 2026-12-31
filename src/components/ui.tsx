@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react'
+import { useId, type ReactNode } from 'preact/compat'
 import { useText } from '../text.tsx'
 
 /** A row of buttons where one is chosen. */
@@ -64,7 +64,7 @@ export function Check({ label, hint, checked, onChange }: { label: string; hint:
         // A native checkbox reports its own state; ARIA doesn't allow aria-checked on it.
         // oxlint-disable-next-line jsx-a11y/role-has-required-aria-props
         role="switch"
-        checked={checked} onChange={(e) => onChange(e.target.checked)} aria-labelledby={`${id}-label`} aria-describedby={`${id}-hint`}
+        checked={checked} onChange={(e) => onChange(e.currentTarget.checked)} aria-labelledby={`${id}-label`} aria-describedby={`${id}-hint`}
       />
     </div>
   )

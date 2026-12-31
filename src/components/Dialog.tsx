@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'preact/compat'
 import { useText } from '../text.tsx'
 
 interface Props {
@@ -19,11 +19,11 @@ export function Dialog({ title, note, onClose, footer, children }: Props) {
     const el = ref.current!
     const opener = document.activeElement as HTMLElement | null
     if (!el.open) el.showModal()
-    // React drops the autofocus attribute, so the browser would focus the Close button.
+    // The browser focuses the first button, which is Close.
     el.querySelector<HTMLElement>('[data-autofocus]')?.focus()
     return () => {
       el.close()
-      // React has already removed the dialog by now, so the browser can't hand focus back itself.
+      // The dialog is already off the page by now, so the browser can't hand focus back itself.
       opener?.focus()
     }
   }, [])

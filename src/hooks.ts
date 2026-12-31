@@ -1,5 +1,5 @@
 /** What the app shows: the city list, and calculations that are kept until something in them changes. */
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'preact/compat'
 import { fromJdn, type HijriOptions } from './lib/calendars.ts'
 import { loadCities, loadSpellings, searchCities, type City } from './lib/cities.ts'
 import { METHODS, METHOD_IDS } from './lib/methods.ts'
@@ -68,13 +68,12 @@ function useCalculated<T>(key: unknown[], calculate: () => T): Loaded<T> {
   const text = JSON.stringify(key)
   return useMemo(() => {
     try {
-      // The text stands for everything that the calculation uses.
-      // oxlint-disable-next-line react/memo-dependencies
       return { data: calculate() }
     } catch (error) {
       console.error(error)
       return { isError: true }
     }
+    // The text stands for everything that the calculation uses.
     // oxlint-disable-next-line react/exhaustive-deps
   }, [text])
 }

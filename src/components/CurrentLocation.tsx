@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'preact/compat'
 import { nearestCity, type CustomPlace } from '../lib/cities.ts'
 import { useCities } from '../hooks.ts'
 import { useText } from '../text.tsx'
@@ -13,10 +13,10 @@ export function CurrentLocation({ onFound }: { onFound: (p: CustomPlace) => void
   const { data: cities = [] } = useCities()
   const [state, setState] = useState<'idle' | 'locating' | 'denied' | 'unavailable'>('idle')
   // The answer can come after the dialog is closed, when it must not change the place any more.
-  const open = useRef(false)
+  const openRef = useRef(false)
   useEffect(() => {
-    open.current = true
-    return () => { open.current = false }
+    openRef.current = true
+    return () => { openRef.current = false }
   }, [])
 
   function locate() {
@@ -26,14 +26,14 @@ export function CurrentLocation({ onFound }: { onFound: (p: CustomPlace) => void
     setState('locating')
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
-        if (!open.current) return
+        if (!openRef.current) return
         const { city } = nearestCity(cities, coords.latitude, coords.longitude)
         // The height that a browser gives is often missing, and is not measured from sea level.
         onFound({
           name: t.location.defaultName, lat: round(coords.latitude), lon: round(coords.longitude), elevation: city.elevation, zone: city.zone,
         })
       },
-      (error) => open.current && setState(error.code === 1 ? 'denied' : 'unavailable'),
+      (error) => openRef.current && setState(error.code === 1 ? 'denied' : 'unavailable'),
       { timeout: 15_000, maximumAge: 60_000 },
     )
   }

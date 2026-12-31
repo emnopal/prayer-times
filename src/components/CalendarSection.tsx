@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState } from 'preact/compat'
 import {
   MAX_JDN, MIN_JDN, addMonths, fromJdn, isJummah, islamicEvent, monthDays, weekdayOf,
   type CalendarId, type HijriOptions,
@@ -67,7 +67,7 @@ export function CalendarSection({ city, calc, hijri, hour12, atMaghrib, seasons 
     if (yearText && Number.isInteger(year) && year > 0) goTo(Math.min(year, 3100), date.month)
     setYearText(null)
   }
-  function onGridKey(e: React.KeyboardEvent) {
+  function onGridKey(e: KeyboardEvent) {
     // The days run the way the language is read.
     const forward = text.rtl ? -1 : 1
     const move = { ArrowLeft: -forward, ArrowRight: forward, ArrowUp: -7, ArrowDown: 7 }[e.key]
@@ -125,15 +125,16 @@ export function CalendarSection({ city, calc, hijri, hour12, atMaghrib, seasons 
         <button className="btn btn-outline btn-square text-xl" aria-label={t.calendar.previousMonth} disabled={days[0]! <= MIN_JDN} onClick={() => step(-1)}>‹</button>
         <label className="items-center gap-1.5 text-sm text-muted sm:flex">
           {t.calendar.month}
-          <select className="select w-full border-neutral text-base text-base-content max-sm:px-2.5 sm:w-44" value={date.month} onChange={(e) => goTo(date.year, Number(e.target.value))}>
-            {t.months[calendar].map((n, i) => <option key={n} value={i + 1}>{n}</option>)}
+          <select className="select w-full border-neutral text-base text-base-content max-sm:px-2.5 sm:w-44" value={String(date.month)} onChange={(e) => goTo(date.year, Number(e.currentTarget.value))}>
+            {/* Keyed by number, so another calendar renames the options and the choice stays in place. */}
+            {t.months[calendar].map((n, i) => ({ n, month: i + 1 })).map(({ n, month }) => <option key={month} value={month}>{n}</option>)}
           </select>
         </label>
         <label className="items-center gap-1.5 text-sm text-muted sm:flex">
           {t.calendar.year}
           <input
             className="input w-full border-neutral text-base text-base-content sm:w-20" name="year" inputMode="numeric" value={yearText ?? number(date.year)}
-            onChange={(e) => setYearText(e.target.value)} onBlur={commitYear}
+            onChange={(e) => setYearText(e.currentTarget.value)} onBlur={commitYear}
             onKeyDown={(e) => e.key === 'Enter' && commitYear()}
           />
         </label>

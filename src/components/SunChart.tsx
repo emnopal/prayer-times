@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'preact/compat'
 import type { City } from '../lib/cities.ts'
 import { PRAYERS, sunAltitude, type PrayerName } from '../lib/prayer.ts'
 import { skyColour } from '../lib/sky.ts'

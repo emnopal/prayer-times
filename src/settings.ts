@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'preact/compat'
 import type { HijriVariant } from './lib/calendars.ts'
 import type { CustomPlace } from './lib/cities.ts'
 import { MADHABS, METHODS, METHOD_IDS, usualMethod, type Madhab, type Method, type MethodId } from './lib/methods.ts'

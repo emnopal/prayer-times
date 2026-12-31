@@ -1,4 +1,4 @@
-import { useMemo, useState, type ClipboardEvent, type FormEvent } from 'react'
+import { useMemo, useState, type ClipboardEvent, type FormEvent } from 'preact/compat'
 import { nearestCity, type CustomPlace } from '../lib/cities.ts'
 import { useCities } from '../hooks.ts'
 import { plainNumber, useText } from '../text.tsx'
@@ -42,8 +42,8 @@ export function CoordinatesForm({ initial, onSubmit }: { initial: CustomPlace | 
     onSubmit({ name: name.trim() || t.location.defaultName, lat, lon, elevation, zone: effectiveZone })
   }
   /** Lets "-6.2088, 106.8456", as copied from a map, fill both fields. */
-  function pastePair(e: ClipboardEvent) {
-    const m = /^\s*([-−]?\d+\.\d+)°?\s*[,;\s]\s*([-−]?\d+(?:\.\d+)?)°?\s*$/.exec(e.clipboardData.getData('text'))
+  function pastePair(e: ClipboardEvent<HTMLInputElement>) {
+    const m = /^\s*([-−]?\d+\.\d+)°?\s*[,;\s]\s*([-−]?\d+(?:\.\d+)?)°?\s*$/.exec(e.clipboardData?.getData('text') ?? '')
     if (!m) return
     e.preventDefault()
     changePlace(() => { setLat(m[1]!); setLon(m[2]!) })
@@ -85,7 +85,7 @@ export function CoordinatesForm({ initial, onSubmit }: { initial: CustomPlace | 
         )}
       >
         {(ties) => (
-          <select {...ties} className={SELECT} value={effectiveZone} disabled={!effectiveZone} onChange={(e) => setZone(e.target.value)}>
+          <select {...ties} className={SELECT} value={effectiveZone} disabled={!effectiveZone} onChange={(e) => setZone(e.currentTarget.value)}>
             {!effectiveZone && <option value="">{t.location.coordinatesFirst}</option>}
             {zones.map((z) => <option key={z}>{z}</option>)}
           </select>
@@ -115,7 +115,7 @@ interface TextFieldProps {
   /** Numbers read from left to right in every language, so a minus sign stays in front. */
   numeric?: boolean
   onChange: (text: string) => void
-  onPaste?: (e: ClipboardEvent) => void
+  onPaste?: (e: ClipboardEvent<HTMLInputElement>) => void
   hint?: string
   error?: string | false
   autoFocus?: boolean
@@ -129,7 +129,7 @@ function TextField({ id, label, value, placeholder, numeric, onChange, onPaste, 
       <label className="font-semibold" htmlFor={id}>{label}</label>
       <input
         id={id} type="text" dir={numeric ? 'ltr' : undefined} className={`input w-full text-base ${numeric ? 'rtl:text-right' : ''} ${error ? 'border-error' : 'border-neutral'}`} data-autofocus={autoFocus}
-        placeholder={placeholder} maxLength={maxLength} value={value} onPaste={onPaste} onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder} maxLength={maxLength} value={value} onPaste={onPaste} onChange={(e) => onChange(e.currentTarget.value)}
         aria-invalid={Boolean(error)} aria-describedby={note ? `${id}-note` : undefined}
       />
       {note && <small id={`${id}-note`} className={`text-sm leading-snug ${error ? 'text-error' : 'text-muted'}`} role={error ? 'alert' : undefined}>{note}</small>}

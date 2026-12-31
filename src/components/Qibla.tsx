@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo } from 'preact/compat'
 import type { City } from '../lib/cities.ts'
 import { horizonAltitude, sunAltitude, sunAzimuth } from '../lib/prayer.ts'
 import { KAABA, compassPoint, distanceKm, qiblaBearing, sunAlongQibla } from '../lib/qibla.ts'

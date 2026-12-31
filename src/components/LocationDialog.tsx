@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'preact/compat'
 import type { City, CustomPlace } from '../lib/cities.ts'
 import { useCities, useCitySearch } from '../hooks.ts'
 import { rich, useText } from '../text.tsx'
@@ -54,7 +54,6 @@ function CityList({ current, onPick, onNoMatch }: { current: City; onPick: (c: C
   useEffect(() => {
     list.current?.children[index]?.scrollIntoView({ block: 'nearest' })
     // New results can leave the index as it was but still need the list scrolled back.
-    // oxlint-disable-next-line react/exhaustive-effect-dependencies
   }, [index, results])
 
   return (
@@ -70,7 +69,7 @@ function CityList({ current, onPick, onNoMatch }: { current: City; onPick: (c: C
             aria-controls="city-results"
             aria-activedescendant={results[index] && `city-${results[index].id}`}
             value={term}
-            onChange={(e) => { setTerm(e.target.value); setActive(0) }}
+            onChange={(e) => { setTerm(e.currentTarget.value); setActive(0) }}
             onKeyDown={(e) => {
               if (e.key === 'ArrowDown') setActive(Math.min(index + 1, results.length - 1))
               else if (e.key === 'ArrowUp') setActive(Math.max(index - 1, 0))

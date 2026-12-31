@@ -1,5 +1,5 @@
 import { KEY, MORNING, TROMSO, renderApp, saved, shownTimes } from './app.tsx'
-import { act, screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/preact'
 import { afterAll, describe, expect, setSystemTime, spyOn, test } from 'bun:test'
 import en from '../../src/locales/en.json'
 

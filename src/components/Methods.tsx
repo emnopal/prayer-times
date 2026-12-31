@@ -1,4 +1,4 @@
-import { Fragment } from 'react'
+import { Fragment } from 'preact/compat'
 import type { HijriOptions } from '../lib/calendars.ts'
 import type { City } from '../lib/cities.ts'
 import { MADHABS, METHODS, METHOD_GROUPS, usualMethod, type MethodId } from '../lib/methods.ts'

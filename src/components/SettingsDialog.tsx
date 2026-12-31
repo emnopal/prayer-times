@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'preact/compat'
 import type { City } from '../lib/cities.ts'
 import { MADHABS, METHODS, METHOD_GROUPS, METHOD_IDS, usualMethod, type Madhab } from '../lib/methods.ts'
 import { PRAYERS } from '../lib/prayer.ts'
@@ -41,7 +41,7 @@ export function SettingsDialog({ settings: s, update, city, onClose }: Props) {
         <Group title={say.display}>
           <Field label={text.language === 'en' ? say.language : `${say.language} (Language)`}>
             {(ties) => (
-              <select {...ties} className={SELECT} value={s.language} onChange={(e) => update({ language: e.target.value as Language })}>
+              <select {...ties} className={SELECT} value={s.language} onChange={(e) => update({ language: e.currentTarget.value as Language })}>
                 {LANGUAGES.map((id) => <option key={id} value={id} lang={id}>{MESSAGES[id].language.name}</option>)}
               </select>
             )}
@@ -59,7 +59,7 @@ export function SettingsDialog({ settings: s, update, city, onClose }: Props) {
         <Group title={say.prayerTimes}>
           <Field label={say.madhab} hint={t.madhabEffects[s.madhab]}>
             {(ties) => (
-              <select {...ties} className={SELECT} value={s.madhab} onChange={(e) => update({ madhab: e.target.value as Madhab })}>
+              <select {...ties} className={SELECT} value={s.madhab} onChange={(e) => update({ madhab: e.currentTarget.value as Madhab })}>
                 {MADHABS.map((id) => <option key={id} value={id}>{t.madhabs[id]}</option>)}
               </select>
             )}
@@ -69,7 +69,7 @@ export function SettingsDialog({ settings: s, update, city, onClose }: Props) {
             hint={`${s.method === 'auto' ? `${say.methodUsual} ` : ''}${fill(say.methodAngles, { angles: text.angles(method) })}`}
           >
             {(ties) => (
-              <select {...ties} className={SELECT} value={s.method} onChange={(e) => update({ method: e.target.value as Settings['method'] })}>
+              <select {...ties} className={SELECT} value={s.method} onChange={(e) => update({ method: e.currentTarget.value as Settings['method'] })}>
                 <option value="auto">{fill(say.methodAutomatic, { method: t.methodNames[usualMethod(city.countryCode, s.madhab)] })}</option>
                 {METHOD_GROUPS.map((g) => (
                   <optgroup key={g} label={t.methodGroups[g]}>
@@ -122,7 +122,7 @@ export function SettingsDialog({ settings: s, update, city, onClose }: Props) {
               />
               <Field label={say.shortNights} hint={say.shortNightsHint}>
                 {(ties) => (
-                  <select {...ties} className={SELECT} value={s.highLatitude} onChange={(e) => update({ highLatitude: e.target.value as Settings['highLatitude'] })}>
+                  <select {...ties} className={SELECT} value={s.highLatitude} onChange={(e) => update({ highLatitude: e.currentTarget.value as Settings['highLatitude'] })}>
                     <option value="angle">{say.nightAngle}</option>
                     <option value="seventh">{say.nightSeventh}</option>
                     <option value="middle">{say.nightMiddle}</option>
@@ -136,7 +136,7 @@ export function SettingsDialog({ settings: s, update, city, onClose }: Props) {
         <Group title={say.dates}>
           <Field label={say.hijriCalendar}>
             {(ties) => (
-              <select {...ties} className={SELECT} value={s.hijriVariant} onChange={(e) => update({ hijriVariant: e.target.value as Settings['hijriVariant'] })}>
+              <select {...ties} className={SELECT} value={s.hijriVariant} onChange={(e) => update({ hijriVariant: e.currentTarget.value as Settings['hijriVariant'] })}>
                 <option value="umalqura">{say.ummalqura}</option>
                 <option value="civil">{say.civil}</option>
               </select>
@@ -144,7 +144,7 @@ export function SettingsDialog({ settings: s, update, city, onClose }: Props) {
           </Field>
           <Field label={say.hijriShift} hint={say.hijriShiftHint}>
             {(ties) => (
-              <select {...ties} className={SELECT} value={s.hijriOffset} onChange={(e) => update({ hijriOffset: Number(e.target.value) })}>
+              <select {...ties} className={SELECT} value={String(s.hijriOffset)} onChange={(e) => update({ hijriOffset: Number(e.currentTarget.value) })}>
                 {DAY_SHIFTS.map((d) => <option key={d.days} value={d.days}>{say[d.name]}</option>)}
               </select>
             )}
@@ -155,7 +155,7 @@ export function SettingsDialog({ settings: s, update, city, onClose }: Props) {
           />
           <Field label={say.seasons} hint={say.seasonsHint}>
             {(ties) => (
-              <select {...ties} className={SELECT} value={s.seasons} onChange={(e) => update({ seasons: e.target.value as Settings['seasons'] })}>
+              <select {...ties} className={SELECT} value={s.seasons} onChange={(e) => update({ seasons: e.currentTarget.value as Settings['seasons'] })}>
                 <option value="auto">{say.seasonsAuto}</option>
                 <option value="four">{say.seasonsFour}</option>
                 <option value="tropical">{say.seasonsTropical}</option>

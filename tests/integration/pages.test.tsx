@@ -1,5 +1,5 @@
 import { TROMSO, renderApp, saved, shownTimes } from './app.tsx'
-import { act, screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/preact'
 import { afterAll, describe, expect, setSystemTime, test } from 'bun:test'
 import { METHOD_IDS } from '../../src/lib/methods.ts'
 

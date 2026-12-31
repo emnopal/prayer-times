@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/preact'
 import { expect, test } from 'bun:test'
 import { KEY, renderApp, saved, shownTimes } from './app.tsx'
 

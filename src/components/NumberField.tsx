@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState } from 'preact/compat'
 import { plainNumber, useText } from '../text.tsx'
 
 interface Props {
@@ -29,7 +29,7 @@ export function NumberField({ label, value, min, max, decimals = 0, onCommit }: 
       <span>{label}</span>
       <input
         className="input w-full border-neutral text-base rtl:text-right" type="text" dir="ltr" value={draft ?? digits(String(value))}
-        onChange={(e) => setDraft(e.target.value)}
+        onChange={(e) => setDraft(e.currentTarget.value)}
         onBlur={commit}
         onKeyDown={(e) => {
           if (e.key === 'Enter') commit()
