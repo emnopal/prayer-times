@@ -65,7 +65,6 @@
     "midnight": "Gecenin ortası",
     "lastThird": "Son üçte birin başlangıcı",
     "qibla": "Kıble",
-    "coordinates": "Koordinatlar",
     "elevation": "Rakım"
   },
   "sky": {
@@ -163,10 +162,9 @@
     "atKaaba": "Kâbe’desiniz. Doğrudan ona yönelin.",
     "compass": "Kuzeyi üstte olan pusula. Kâbe {degrees} derecede, {direction} yönünde.",
     "sunNow": "Güneş şu anda",
-    "face": "{city} için kıble açısı",
+    "face": "Kıble açısı",
     "clockwise": "gerçek kuzeyden saat yönünde, {direction} yönüne doğru.",
     "distance": "Kâbe’ye uzaklık",
-    "yourCoordinates": "Koordinatlarınız",
     "kaaba": "Kâbe",
     "sunNowDot": "Güneş şu anda (sarı nokta)",
     "withSun": "Güneşle bulun",

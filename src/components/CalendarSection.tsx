@@ -12,6 +12,7 @@ import { localTime, zonedInstant } from '../lib/timezone.ts'
 import { useNow, usePrayerDays } from '../hooks.ts'
 import { plainNumber, textFor, useText } from '../text.tsx'
 import { Moon } from './Moon.tsx'
+import { Place } from './Place.tsx'
 import { Failed, Notice, Rows, Segments, TableBox } from './ui.tsx'
 
 const CALENDARS: CalendarId[] = ['gregorian', 'hijri', 'persian']
@@ -114,8 +115,8 @@ export function CalendarSection({ city, calc, hijri, hour12, atMaghrib, seasons 
 
   return (
     <section className={`mt-6 ${view === 'timetable' ? 'flex flex-1 flex-col' : ''}`} aria-label={t.pages.calendar}>
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <h2 className="me-auto max-sm:w-full">{t.pages.calendar}</h2>
+      <div className="mb-4 flex flex-wrap items-center gap-2 lg:flex-nowrap">
+        <Place city={city} className="max-lg:mb-2 max-lg:w-full lg:me-6 lg:flex-1" />
         <Segments label={t.calendar.system} options={CALENDARS.map((id) => ({ id, label: t.calendar[id] }))} value={calendar} onChange={setCalendar} />
         <Segments label={t.calendar.view} options={[{ id: 'month', label: t.calendar.monthView }, { id: 'timetable', label: t.calendar.timetable }]} value={view} onChange={setView} />
       </div>

@@ -8,6 +8,7 @@ import { localTime, utcOffset, zonedInstant } from '../lib/timezone.ts'
 import { useNow, usePrayerDays } from '../hooks.ts'
 import { textFor, useText, type Text } from '../text.tsx'
 import { Moon } from './Moon.tsx'
+import { Place } from './Place.tsx'
 import { SkyDial, SkyNow, type SkyPosition } from './SkyNow.tsx'
 import { SunChart } from './SunChart.tsx'
 import { Failed, Notice, SkyPanel } from './ui.tsx'
@@ -80,16 +81,14 @@ export function Today({ city, calc, method, hijri, hour12, atMaghrib, seasons }:
     [t.today.midnight, time(today.midnight)],
     [t.today.lastThird, time(today.lastThird)],
     [t.today.qibla, `${number(qibla, 0)}° ${t.compass[compassPoint(qibla)]}`],
-    // In plain digits, so they can be copied into a map.
-    [t.today.coordinates, <bdi key="coordinates" dir="ltr">{city.lat.toFixed(4)}, {city.lon.toFixed(4)}</bdi>],
-    [t.today.elevation, fill(t.units.metres, { metres: city.elevation })],
   ] as const
 
   return (
     <section aria-label={t.today.label}>
       {/* On phones the dates come after the times, so the six times fit on the first screen. */}
-      <SkyPanel altitude={sun.altitude} className="mt-4 grid sm:mt-6 sm:grid-cols-[1fr_auto]">
-        <div className="self-end px-4 pt-4 sm:ps-8 sm:pt-8">
+      <SkyPanel altitude={sun.altitude} className="mt-4 grid grid-cols-1 sm:mt-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-8">
+        <div className="px-4 pt-3 sm:ps-8 sm:pe-0 sm:pt-8">
+          <Place city={city} className="mb-1.5 sm:mb-6" />
           <p className="text-lg font-medium sm:text-2xl">{fill(t.today.countdown, { prayer: prayer(next.name, next.jdn) })}</p>
           <p className="text-[clamp(3.25rem,17vw,4.5rem)] leading-none font-medium tracking-tighter tabular-nums lg:text-8xl" role="timer">{digits(countdown(next.at - now))}</p>
           <p className="mt-1 text-muted sm:mt-2 sm:text-lg">{fill(next.at >= zonedInstant(jdn + 1, 0, city.zone) ? t.today.atTomorrow : t.today.at, { time: time(next.at) })}</p>
@@ -148,7 +147,7 @@ export function Today({ city, calc, method, hijri, hour12, atMaghrib, seasons }:
         </Notice>
       )}
 
-      <dl className="mt-4 grid grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-3 sm:px-8 lg:flex lg:justify-between">
+      <dl className="mt-4 grid grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-4 sm:px-8">
         {facts.map(([label, value]) => (
           <div key={label}><dt className="text-sm">{label}</dt><dd>{value}</dd></div>
         ))}

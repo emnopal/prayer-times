@@ -225,7 +225,7 @@ test('the browser gives the current location, and a reload keeps it', async ({ p
   await page.getByRole('button', { name: 'Change location' }).click()
   await page.getByRole('button', { name: 'Use my current location' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('My location')
-  await expect(page.getByRole('banner')).toContainText('United Kingdom')
+  await expect(page.getByRole('region', { name: 'Today' })).toContainText('United Kingdom')
   await page.reload()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('My location')
 })

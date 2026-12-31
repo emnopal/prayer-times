@@ -6,7 +6,7 @@ The app does all calculations in your browser. It does not have a backend. It do
 
 ## What the app shows
 
-- **Prayer times:** the times for today, the time to the next prayer, and the positions of the sun and the moon.
+- **Prayer times:** the place, the times for today, the time to the next prayer, and the positions of the sun and the moon.
 - **Calendar:** the Gregorian, Hijri and Persian dates, with the prayer times for each day. The timetable
   shows a full month.
 - **Qibla:** the direction and the distance to the Kaaba.
@@ -71,7 +71,7 @@ All the text is in one file for each language. To correct a translation or to ad
 
 ## Use your current location
 
-1. Open **Change location**. On a phone, this is the button with the pin.
+1. Open **Change location**.
 2. Select **Use my current location**.
 3. Let the browser use your location.
 
@@ -84,7 +84,7 @@ city in the list. You can change the elevation and the time zone in **Enter coor
 
 ## Change the settings
 
-Open **Settings** (on a phone, the button with the sliders) to change the language, the madhab, the calculation method, the dates, the theme or the clock.
+Open **Settings** to change the language, the madhab, the calculation method, the dates, the theme or the clock.
 
 If the times are different from the times of your mosque, do these steps:
 

@@ -65,7 +65,6 @@
     "midnight": "Pertengahan malam",
     "lastThird": "Mula sepertiga malam terakhir",
     "qibla": "Kiblat",
-    "coordinates": "Koordinat",
     "elevation": "Ketinggian"
   },
   "sky": {
@@ -163,10 +162,9 @@
     "atKaaba": "Anda berada di Kaabah. Hadapkan diri terus ke arahnya.",
     "compass": "Kompas dengan utara di atas. Kaabah berada pada {degrees} darjah, {direction}.",
     "sunNow": "Matahari sekarang",
-    "face": "Dari {city}, menghadap",
+    "face": "Menghadap",
     "clockwise": "ikut arah jam dari utara benar, ke arah {direction}.",
     "distance": "Jarak ke Kaabah",
-    "yourCoordinates": "Koordinat anda",
     "kaaba": "Kaabah",
     "sunNowDot": "Matahari sekarang (titik kuning)",
     "withSun": "Cari dengan bantuan matahari",

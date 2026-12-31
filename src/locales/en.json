@@ -65,7 +65,6 @@
     "midnight": "Middle of the night",
     "lastThird": "Last third begins",
     "qibla": "Qibla",
-    "coordinates": "Coordinates",
     "elevation": "Elevation"
   },
   "sky": {
@@ -163,10 +162,9 @@
     "atKaaba": "You are at the Kaaba. Face it directly.",
     "compass": "Compass with north at the top. The Kaaba is at {degrees} degrees, {direction}.",
     "sunNow": "The sun now",
-    "face": "From {city}, face",
+    "face": "Face",
     "clockwise": "clockwise from true north, towards the {direction}.",
     "distance": "Distance to the Kaaba",
-    "yourCoordinates": "Your coordinates",
     "kaaba": "The Kaaba",
     "sunNowDot": "The sun now (yellow dot)",
     "withSun": "Find it with the sun",

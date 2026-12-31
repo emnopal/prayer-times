@@ -29,7 +29,7 @@ export function Methods({ city, calc, hijri, settings, update }: Props) {
 
   return (
     <section className="mt-6 flex flex-1 flex-col" aria-label={t.pages.methods}>
-      <h2>{fill(t.methods.title, { city: city.name })}</h2>
+      <h1 className="text-2xl">{fill(t.methods.title, { city: city.name })}</h1>
       <p className="mt-1.5 mb-4 text-muted">{t.methods.intro}</p>
       {/* Side by side where there is room, which leaves more height for the table. */}
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5">

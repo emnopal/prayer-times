@@ -18,16 +18,17 @@ for (const width of [320, 390, 768, 1024, 1280])
       await page.clock.setFixedTime('2026-12-24T03:00:00Z')
       await open(page, 'times', settings)
       const heading = page.getByRole('heading', { level: 1 })
-      await expect(heading).toHaveText(name)
-      for (const hash of ['times', 'qibla', 'methods']) {
+      for (const hash of ['methods', 'calendar', 'qibla', 'times']) {
         await page.goto(`/#${hash}`)
         await expect(page.locator(`a[href="#${hash}"][aria-current=page]`)).toBeVisible()
+        await expect(heading).toContainText(name)
+        // All of the name can be read: it is not cut at the side or after some lines.
+        expect(await heading.evaluate((h) => h.scrollWidth <= h.clientWidth && getComputedStyle(h).overflow === 'visible')).toBe(true)
         await expectNoOverflow(page)
       }
       const change = page.getByRole('button', { name: 'Change location' })
       const settingsButton = page.getByRole('button', { name: 'Settings' })
-      const [h, a, b] = [(await heading.boundingBox())!, (await change.boundingBox())!, (await settingsButton.boundingBox())!]
-      expect(h.x + h.width).toBeLessThanOrEqual(a.x)
+      const [a, b] = [(await change.boundingBox())!, (await settingsButton.boundingBox())!]
       const menu = (await page.getByRole('navigation', { name: 'Main' }).boundingBox())!
       for (const button of [change, settingsButton]) {
         await button.click()
@@ -39,7 +40,7 @@ for (const width of [320, 390, 768, 1024, 1280])
         await page.getByRole('button', { name: 'Close' }).click()
       }
       await page.close()
-      return JSON.stringify([a.x, a.y, b.x, b.y, menu.x])
+      return JSON.stringify([a, b, menu])
     }))
     expect(new Set(seen).size).toBe(1)
   })

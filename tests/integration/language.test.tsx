@@ -35,7 +35,7 @@ test('Persian shows its names, digits and country', async () => {
     'صبح۰۴:۱۴', 'طلوع۰۵:۳۵', 'ظهر۱۱:۵۵', 'عصر۱۵:۲۱', 'مغرب۱۸:۰۹', 'عشا۱۹:۲۵',
   ])
   expect(today.getByText('۳ دی ۱۴۰۵ ه‍.ش')).toBeTruthy()
-  expect(screen.getByRole('banner').textContent).toContain('اندونزی')
+  expect(screen.getByRole('main').textContent).toContain('اندونزی')
 })
 
 test('minutes and coordinates can be typed in Arabic digits', async () => {
