@@ -229,3 +229,17 @@ test('the browser gives the current location, and a reload keeps it', async ({ p
   await page.reload()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('My location')
 })
+
+test('a short list of options has no empty space under the last one', async ({ page }) => {
+  await open(page)
+  await page.getByRole('button', { name: 'Settings' }).click()
+  const select = page.getByRole('combobox', { name: 'Hijri calendar' })
+  await select.click()
+  const last = select.getByRole('option').last()
+  await expect(last).toBeVisible()
+  // The list is a pseudo-element without a box to ask for, but its height is a computed style.
+  const list = await select.evaluate((el) => parseFloat(getComputedStyle(el, '::picker(select)').height))
+  const options = await select.getByRole('option').evaluateAll((all) => all.at(-1)!.getBoundingClientRect().bottom - all[0]!.getBoundingClientRect().top)
+  expect(options).toBeGreaterThan(40)
+  expect(list - options).toBeLessThan(24)
+})

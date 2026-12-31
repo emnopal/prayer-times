@@ -195,8 +195,9 @@
 /* daisyUI's own tint is the same as this page's background, so the button would vanish. */
 .btn-soft { background: var(--color-base-300); border-color: transparent; }
 .btn-soft:hover:enabled { background: color-mix(in oklab, var(--color-base-300), var(--color-base-content) 16%); color: var(--color-base-content); }
-/* daisyUI's open list can run past the edge of the window. This keeps it in the room there is; below 10rem, it opens upwards. */
-.select::picker(select) { min-height: min(10rem, 40dvh); max-height: min(24rem, 100% - 1rem); }
+/* daisyUI's open list can run past the edge of the window. This keeps it in the room there is. A long list opens
+   upwards when there is less than 10rem below; a short one is only as tall as its options. */
+.select::picker(select) { min-height: calc-size(max-content, min(size, 10rem, 40dvh)); max-height: min(24rem, 100% - 1rem); }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { transition: none !important; animation: none !important; }
 }
