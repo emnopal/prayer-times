@@ -14,11 +14,7 @@ import { plainNumber, textFor, useText } from '../text.tsx'
 import { Moon } from './Moon.tsx'
 import { Status } from './Status.tsx'
 import { useNow } from './Today.tsx'
-import { Notice, Picker, Rows, Segments, TableBox } from './controls.tsx'
-import { Button } from './ui/button.tsx'
-import { Chevron } from './ui/chevron.tsx'
-import { Input } from './ui/input.tsx'
-import { Table, TableBody, TableCell, TableHead, TableHeader } from './ui/table.tsx'
+import { Notice, Rows, Segments, TableBox } from './ui.tsx'
 
 const CALENDARS: CalendarId[] = ['gregorian', 'hijri', 'persian']
 const clamp = (jdn: number) => Math.max(MIN_JDN, Math.min(MAX_JDN, jdn))
@@ -128,30 +124,30 @@ export function CalendarSection({ city, calc, hijri, hour12, atMaghrib, seasons 
 
       {/* On phones a grid keeps both arrows on one row with the month and year. */}
       <div className="mb-3.5 grid grid-cols-[auto_minmax(0,1fr)_4.25rem_auto] items-end gap-1.5 sm:flex sm:flex-wrap sm:items-center sm:gap-2.5">
-        <Button variant="outline" size="icon" aria-label={t.calendar.previousMonth} disabled={days[0]! <= MIN_JDN} onClick={() => step(-1)}><Chevron className="rotate-90 rtl:-rotate-90" /></Button>
-        <div className="items-center gap-1.5 text-sm text-muted-foreground sm:flex">
-          <label htmlFor="month">{t.calendar.month}</label>
-          <Picker id="month" className="sm:w-44" value={String(date.month)} onChange={(month) => goTo(date.year, Number(month))}>
-            {t.months[calendar].map((n, i) => <option key={n} value={String(i + 1)}>{n}</option>)}
-          </Picker>
-        </div>
-        <label className="items-center gap-1.5 text-sm text-muted-foreground sm:flex">
+        <button className="btn btn-outline btn-square text-xl" aria-label={t.calendar.previousMonth} disabled={days[0]! <= MIN_JDN} onClick={() => step(-1)}>‹</button>
+        <label className="items-center gap-1.5 text-sm text-muted sm:flex">
+          {t.calendar.month}
+          <select className="select w-full border-neutral text-base text-base-content max-sm:px-2.5 sm:w-44" value={date.month} onChange={(e) => goTo(date.year, Number(e.target.value))}>
+            {t.months[calendar].map((n, i) => <option key={n} value={i + 1}>{n}</option>)}
+          </select>
+        </label>
+        <label className="items-center gap-1.5 text-sm text-muted sm:flex">
           {t.calendar.year}
-          <Input
-            className="text-foreground sm:w-20" name="year" inputMode="numeric" value={yearText ?? number(date.year)}
+          <input
+            className="input w-full border-neutral text-base text-base-content sm:w-20" name="year" inputMode="numeric" value={yearText ?? number(date.year)}
             onChange={(e) => setYearText(e.target.value)} onBlur={commitYear}
             onKeyDown={(e) => e.key === 'Enter' && commitYear()}
           />
         </label>
-        <Button variant="outline" size="icon" aria-label={t.calendar.nextMonth} disabled={days.at(-1)! >= MAX_JDN} onClick={() => step(1)}><Chevron className="-rotate-90 rtl:rotate-90" /></Button>
+        <button className="btn btn-outline btn-square text-xl" aria-label={t.calendar.nextMonth} disabled={days.at(-1)! >= MAX_JDN} onClick={() => step(1)}>›</button>
         {(selected !== todayJdn || view === 'timetable') && (
           <div className="flex gap-1.5 max-sm:col-span-full sm:gap-2.5">
-            {selected !== todayJdn && <Button variant="outline" onClick={() => setPicked(null)}>{t.calendar.today}</Button>}
+            {selected !== todayJdn && <button className="btn btn-outline" onClick={() => setPicked(null)}>{t.calendar.today}</button>}
             {/* While a new month is calculated, the table still has the old one. */}
-            {view === 'timetable' && <Button variant="outline" disabled={data.length === 0 || isPlaceholderData} onClick={exportTimetable}>{t.calendar.export}</Button>}
+            {view === 'timetable' && <button className="btn btn-outline" disabled={data.length === 0 || isPlaceholderData} onClick={exportTimetable}>{t.calendar.export}</button>}
           </div>
         )}
-        <p className="flex flex-wrap gap-x-4 text-sm text-muted-foreground max-sm:col-span-full sm:ms-auto">
+        <p className="flex flex-wrap gap-x-4 text-sm text-muted max-sm:col-span-full sm:ms-auto">
           {others.map((o) => <span key={o}>{t.calendar[o]}: {span(o)}</span>)}
         </p>
       </div>
@@ -160,7 +156,7 @@ export function CalendarSection({ city, calc, hijri, hour12, atMaghrib, seasons 
         <div className="grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_16rem]">
           {/* Below 360px, seven 44px days only fit edge to edge. */}
           <div className="max-[359px]:-mx-3.5">
-            <div className="grid grid-cols-7 gap-0.5 pb-1 text-sm text-muted-foreground max-[359px]:gap-0 sm:gap-1" aria-hidden="true">
+            <div className="grid grid-cols-7 gap-0.5 pb-1 text-sm text-muted max-[359px]:gap-0 sm:gap-1" aria-hidden="true">
               {t.weekdaysShort.map((w) => <span key={w} className="overflow-hidden ps-1.5 max-sm:text-xs sm:ps-2">{w}</span>)}
             </div>
             {/* The arrow keys arrive here from the day buttons inside. */}
@@ -175,7 +171,7 @@ export function CalendarSection({ city, calc, hijri, hour12, atMaghrib, seasons 
                 return (
                   <button
                     key={jdn} id={`day-${jdn}`}
-                    className={`relative flex min-h-13 flex-col items-start overflow-hidden rounded-md px-1.5 py-1 text-start tabular-nums ring-foreground ring-inset hover:bg-muted focus-visible:-outline-offset-3 active:ring-1 aria-pressed:ring-2 sm:min-h-18 sm:px-2 sm:py-1.5 ${event ? 'bg-event/10' : 'bg-card'}`}
+                    className={`relative flex min-h-13 flex-col items-start overflow-hidden rounded-field px-1.5 py-1 text-start tabular-nums ring-base-content ring-inset hover:bg-base-300 focus-visible:-outline-offset-3! active:ring-1 aria-pressed:ring-2 sm:min-h-18 sm:px-2 sm:py-1.5 ${event ? 'bg-secondary/10' : 'bg-base-100'}`}
                     style={i === 0 ? { gridColumnStart: weekdayOf(jdn) + 1 } : undefined}
                     tabIndex={jdn === selected ? 0 : -1}
                     aria-pressed={jdn === selected}
@@ -184,12 +180,12 @@ export function CalendarSection({ city, calc, hijri, hour12, atMaghrib, seasons 
                     data-event={event ? '' : undefined}
                     onClick={() => setPicked(jdn)}
                   >
-                    <b className={`text-lg leading-snug font-semibold ${isToday ? '-ms-0.5 rounded-sm bg-sun px-1 text-sun-foreground' : ''}`}>{number(fromJdn(calendar, jdn, hijri).day)}</b>
+                    <b className={`text-lg leading-snug font-semibold ${isToday ? '-ms-0.5 rounded-selector bg-accent px-1 text-accent-content' : ''}`}>{number(fromJdn(calendar, jdn, hijri).day)}</b>
                     <span className={`absolute end-1 bottom-1 sm:top-2 sm:end-1.5 sm:bottom-auto ${moon.principal ? '' : 'max-sm:hidden'}`} title={phase}>
                       <Moon elongation={moon.elongation} south={south} size={16} />
                     </span>
-                    {event && <span className="text-xs leading-tight font-semibold text-event max-sm:hidden">{event}</span>}
-                    <span className="mt-auto text-xs text-muted-foreground">
+                    {event && <span className="text-xs leading-tight font-semibold text-secondary max-sm:hidden">{event}</span>}
+                    <span className="mt-auto text-xs text-muted">
                       {/* A phone cell has room for one other date. */}
                       {others.map((o, n) => {
                         const d = fromJdn(o, jdn, hijri)
@@ -200,15 +196,15 @@ export function CalendarSection({ city, calc, hijri, hour12, atMaghrib, seasons 
                 )
               })}
             </div>
-            <p className="mt-1.5 text-sm text-muted-foreground max-[359px]:px-3.5 sm:hidden">{fill(t.calendar.smallNumbers, { calendar: t.calendar[others[0]!] })}</p>
+            <p className="mt-1.5 text-sm text-muted max-[359px]:px-3.5 sm:hidden">{fill(t.calendar.smallNumbers, { calendar: t.calendar[others[0]!] })}</p>
           </div>
 
           <aside aria-live="polite">
             <h3 className="mb-1.5">{selected === civilToday ? fill(t.calendar.dayToday, { day: text.weekday(selected) }) : text.weekday(selected)}</h3>
-            {selected > civilToday && selected === todayJdn && <p className="text-sm text-muted-foreground">{t.calendar.hijriBegan}</p>}
+            {selected > civilToday && selected === todayJdn && <p className="text-sm text-muted">{t.calendar.hijriBegan}</p>}
             <Rows
               rows={[
-                { label: t.calendar.gregorian, value: <>{text.date('gregorian', fromJdn('gregorian', selected, hijri))} <small className="block text-sm font-normal text-muted-foreground">{seasonName}</small></> },
+                { label: t.calendar.gregorian, value: <>{text.date('gregorian', fromJdn('gregorian', selected, hijri))} <small className="block text-sm font-normal text-muted">{seasonName}</small></> },
                 { label: t.calendar.hijri, value: text.date('hijri', fromJdn('hijri', selected, hijri)) },
                 ...(atMaghrib ? [{ label: t.calendar.fromMaghrib, value: text.date('hijri', fromJdn('hijri', selected + 1, hijri)) }] : []),
                 { label: t.calendar.persian, value: text.date('persian', fromJdn('persian', selected, hijri)) },
@@ -235,35 +231,35 @@ export function CalendarSection({ city, calc, hijri, hour12, atMaghrib, seasons 
             <Notice>{fill(t.calendar.estimated, { city: city.name, latitude: FALLBACK_LATITUDE })}</Notice>
           )}
           <TableBox label={t.calendar.timetableLabel}>
-            <Table className="[&_:is(td,th)]:px-2">
-              <TableHeader>
+            <table className="table table-pin-rows table-sm whitespace-nowrap [&_:is(td,th)]:px-2 [&_tr]:text-sm">
+              <thead className="z-2 text-muted">
                 <tr>
-                  <TableHead scope="col" className="sticky start-0 bg-card">{t.calendar.day}</TableHead>
-                  {CALENDARS.map((c) => <TableHead key={c} scope="col">{t.calendar[c]}</TableHead>)}
-                  {times.map((name) => <TableHead key={name} scope="col">{name}</TableHead>)}
-                  <TableHead scope="col">{t.today.daylight}</TableHead>
-                  <TableHead scope="col">{t.today.moon}</TableHead>
+                  <th scope="col" className="sticky start-0 bg-base-100">{t.calendar.day}</th>
+                  {CALENDARS.map((c) => <th key={c} scope="col">{t.calendar[c]}</th>)}
+                  {times.map((name) => <th key={name} scope="col">{name}</th>)}
+                  <th scope="col">{t.today.daylight}</th>
+                  <th scope="col">{t.today.moon}</th>
                 </tr>
-              </TableHeader>
-              <TableBody>
+              </thead>
+              <tbody>
                 {data.map((d) => {
                   const isToday = d.jdn === todayJdn
                   return (
-                    <tr key={d.jdn} aria-current={isToday ? 'date' : undefined} className={isToday ? 'bg-sun text-sun-foreground' : undefined}>
-                      <TableHead scope="row" className={`sticky start-0 z-1 ${isToday ? 'bg-sun' : 'bg-card'} ${isJummah(d.jdn) && !isToday ? 'text-event' : ''}`}>{t.weekdaysShort[weekdayOf(d.jdn)]}</TableHead>
+                    <tr key={d.jdn} aria-current={isToday ? 'date' : undefined} className={isToday ? 'bg-accent text-accent-content' : undefined}>
+                      <th scope="row" className={`sticky start-0 z-1 ${isToday ? 'bg-accent' : 'bg-base-100'} ${isJummah(d.jdn) && !isToday ? 'text-secondary' : ''}`}>{t.weekdaysShort[weekdayOf(d.jdn)]}</th>
                       {CALENDARS.map((c) => {
                         const v = fromJdn(c, d.jdn, hijri)
-                        return <TableCell key={c}>{number(v.day)} {t.monthsShort[c][v.month - 1]}</TableCell>
+                        return <td key={c}>{number(v.day)} {t.monthsShort[c][v.month - 1]}</td>
                       })}
-                      <TableCell>{time(d.imsak)}</TableCell>
-                      {PRAYERS.map((p) => <TableCell key={p}>{time(d.times[p])}</TableCell>)}
-                      <TableCell>{text.duration(d.daylight)}</TableCell>
-                      <TableCell><MoonCell moon={moonOn(d.jdn)} south={south} /></TableCell>
+                      <td>{time(d.imsak)}</td>
+                      {PRAYERS.map((p) => <td key={p}>{time(d.times[p])}</td>)}
+                      <td>{text.duration(d.daylight)}</td>
+                      <td><MoonCell moon={moonOn(d.jdn)} south={south} /></td>
                     </tr>
                   )
                 })}
-              </TableBody>
-            </Table>
+              </tbody>
+            </table>
           </TableBox>
         </>
       )}

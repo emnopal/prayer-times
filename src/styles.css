@@ -1,46 +1,112 @@
 @import 'tailwindcss' source('.');
+@plugin 'daisyui' { themes: false; }
 
 /*
- * The names are those of shadcn/ui, with two more of our own. One palette, four themes:
- *   background, card     night blue, from the chart's night sky. The page is one step below its panels
- *   primary              the ink itself, for the main button and the current page
- *   muted                a tint for what is chosen, for a row in use and for hover
- *   border, input        a quiet line between things, and a 3:1 line around a control
- *   event, destructive   terracotta, the chart's sunset: Islamic events, Jummah, warnings and errors
- *   sun                  amber: only the sun, the next prayer and today
- * light-dark() follows color-scheme, so a theme sets that and only the colours that differ.
+ * One palette, four themes. Every control takes its colour from these roles:
+ *   base       night blue, from the chart's night sky
+ *   primary    the ink itself, for selected and main controls
+ *   secondary  terracotta, the chart's sunset: Islamic events, Jummah, warnings and errors
+ *   accent     amber, the sun: only the sun, the next prayer and today
  */
-:root {
+@plugin 'daisyui/theme' {
+  name: 'light';
+  default: true;
   color-scheme: light;
-  --background: light-dark(#eef1f7, #10142a);
-  --foreground: light-dark(#1b2146, #e9ecf8);
-  --card: light-dark(#ffffff, #1a2040);
-  --primary: var(--foreground);
-  --primary-foreground: light-dark(#ffffff, #10142a);
-  --muted: light-dark(#d3d9e8, #2f3761);
-  --border: var(--muted);
-  --input: light-dark(#7d86a6, #6a74a3);
-  --event: light-dark(#a03c24, #f2a987);
-  --sun: #ffc766;
-  --sun-foreground: #1b2146;
-  /* The night sky, until the city list has loaded and the sun's height is known. */
-  --sky: rgb(27 35 80);
-  --radius: 0.625rem;
-  /* The height of a button or field: 40px with a mouse, 44px on touch screens. */
-  --control: 2.5rem;
+  --color-base-100: #ffffff;
+  --color-base-200: #eef1f7;
+  --color-base-300: #d3d9e8;
+  --color-base-content: #1b2146;
+  --color-primary: #1b2146;
+  --color-primary-content: #ffffff;
+  --color-secondary: #a03c24;
+  --color-secondary-content: #ffffff;
+  --color-accent: #ffc766;
+  --color-accent-content: #1b2146;
+  --color-neutral: #7d86a6;
+  --color-neutral-content: #ffffff;
+  --color-info: #1b2146;
+  --color-info-content: #ffffff;
+  --color-success: #1b2146;
+  --color-success-content: #ffffff;
+  --color-warning: #a03c24;
+  --color-warning-content: #ffffff;
+  --color-error: #a03c24;
+  --color-error-content: #ffffff;
+  --radius-selector: 0.25rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.875rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
 }
-@media (prefers-color-scheme: dark) { :root { color-scheme: dark; } }
-@media (pointer: coarse) { :root { --control: 2.75rem; } }
-
-[data-theme='light'] { color-scheme: light; }
-[data-theme='dark'], [data-theme='amoled'], [data-theme='sun'] { color-scheme: dark; }
+@plugin 'daisyui/theme' {
+  name: 'dark';
+  prefersdark: true;
+  color-scheme: dark;
+  --color-base-100: #1a2040;
+  --color-base-200: #10142a;
+  --color-base-300: #2f3761;
+  --color-base-content: #e9ecf8;
+  --color-primary: #e9ecf8;
+  --color-primary-content: #10142a;
+  --color-secondary: #f2a987;
+  --color-secondary-content: #10142a;
+  --color-accent: #ffc766;
+  --color-accent-content: #1b2146;
+  --color-neutral: #6a74a3;
+  --color-neutral-content: #ffffff;
+  --color-info: #e9ecf8;
+  --color-info-content: #10142a;
+  --color-success: #e9ecf8;
+  --color-success-content: #10142a;
+  --color-warning: #f2a987;
+  --color-warning-content: #10142a;
+  --color-error: #f2a987;
+  --color-error-content: #10142a;
+  --radius-selector: 0.25rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.875rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
 
 /* The dark theme on pure black, so an AMOLED screen can switch those pixels off. */
-[data-theme='amoled'] {
-  --background: #000000;
-  --card: #0c0f1e;
-  --primary-foreground: #000000;
-  --muted: #232a4d;
+@plugin 'daisyui/theme' {
+  name: 'amoled';
+  color-scheme: dark;
+  --color-base-100: #0c0f1e;
+  --color-base-200: #000000;
+  --color-base-300: #232a4d;
+  --color-base-content: #e9ecf8;
+  --color-primary: #e9ecf8;
+  --color-primary-content: #000000;
+  --color-secondary: #f2a987;
+  --color-secondary-content: #000000;
+  --color-accent: #ffc766;
+  --color-accent-content: #1b2146;
+  --color-neutral: #6a74a3;
+  --color-neutral-content: #ffffff;
+  --color-info: #e9ecf8;
+  --color-info-content: #000000;
+  --color-success: #e9ecf8;
+  --color-success-content: #000000;
+  --color-warning: #f2a987;
+  --color-warning-content: #000000;
+  --color-error: #f2a987;
+  --color-error-content: #000000;
+  --radius-selector: 0.25rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.875rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
 }
 
 /*
@@ -48,72 +114,79 @@
  * The page is darkened just enough for muted text to keep 4.5:1 at sunset, the brightest sky.
  * Panels are darker than the page here, because a lighter panel would lose that contrast.
  */
-[data-theme='sun'] {
-  --background: color-mix(in oklab, var(--sky), black 12%);
-  --foreground: #ffffff;
-  --card: color-mix(in oklab, var(--sky), black 35%);
-  --muted: color-mix(in oklab, var(--sky), black 52%);
-  --input: color-mix(in oklab, var(--sky), white 60%);
-  --event: #ffcdb4;
+@plugin 'daisyui/theme' {
+  name: 'sun';
+  color-scheme: dark;
+  --color-base-100: color-mix(in oklab, var(--sky), black 35%);
+  --color-base-200: color-mix(in oklab, var(--sky), black 12%);
+  --color-base-300: color-mix(in oklab, var(--sky), black 52%);
+  --color-base-content: #ffffff;
+  --color-primary: #ffffff;
+  --color-primary-content: #10142a;
+  --color-secondary: #ffcdb4;
+  --color-secondary-content: #10142a;
+  --color-accent: #ffc766;
+  --color-accent-content: #1b2146;
+  --color-neutral: color-mix(in oklab, var(--sky), white 60%);
+  --color-neutral-content: #10142a;
+  --color-info: #ffffff;
+  --color-info-content: #10142a;
+  --color-success: #ffffff;
+  --color-success-content: #10142a;
+  --color-warning: #ffcdb4;
+  --color-warning-content: #10142a;
+  --color-error: #ffcdb4;
+  --color-error-content: #10142a;
+  --radius-selector: 0.25rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.875rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
 }
+/* The night sky, until the city list has loaded and the sun's height is known. */
+:root { --sky: rgb(27 35 80); }
 
 @theme inline {
-  /* Instrument Sans has clear, even digits for the times. Reem Kufi is drawn from Kufic script, so Latin and Arabic names match. */
   --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;
   --font-display: 'Reem Kufi Variable', 'Instrument Sans Variable', sans-serif;
-
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--foreground);
-  --color-popover: var(--card);
-  --color-popover-foreground: var(--foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--muted);
-  --color-secondary-foreground: var(--foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: color-mix(in oklab, var(--foreground) 75%, transparent);
-  --color-accent: var(--muted);
-  --color-accent-foreground: var(--foreground);
-  --color-destructive: var(--event);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--foreground);
-
-  --color-event: var(--event);
-  --color-sun: var(--sun);
-  --color-sun-foreground: var(--sun-foreground);
-  --color-sun-edge: light-dark(#9a5f12, #ffc766);
+  --color-muted: color-mix(in oklab, var(--color-base-content) 75%, transparent);
   --color-moon-lit: #f6e7b8;
   --color-moon-shade: light-dark(#59618a, #0a0e22);
   --color-moon-edge: light-dark(#6b663f, #cfc598);
-
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --spacing-control: var(--control);
+  --color-sun-edge: light-dark(#9a5f12, #ffc766);
 }
 
+/* The height of a button or field: 40px with a mouse, 44px on touch screens. */
+@utility min-h-control { min-height: calc(var(--size-field) * 10); }
+@media (pointer: coarse) { :root { --size-field: 0.275rem; } }
+/* The page sits one step below its panels, so cells and tables stand out. */
+:root { --root-bg: var(--color-base-200); }
+
 @layer base {
-  * { border-color: var(--border); }
-  /* The gutter keeps the page from moving sideways when a dialog stops it from scrolling. */
-  html { background: var(--background); color: var(--foreground); scrollbar-gutter: stable; }
-  html:has(dialog[open]) { overflow: hidden; }
   /* Reem Kufi's own word space is so narrow that words run together. */
   h1, h2, h3, .font-display { word-spacing: 0.14em; }
   h1, h2, h3 { font-family: var(--font-display); font-weight: 500; line-height: 1.15; text-wrap: balance; }
   h1 { font-size: 2rem; overflow-wrap: break-word; }
   h2 { font-size: 1.4rem; }
   h3 { font-size: 1.15rem; }
-  dt { color: var(--color-muted-foreground); }
+  dt { color: var(--color-muted); }
   dd, time, td { font-variant-numeric: tabular-nums; }
-  :where(a[href], button, summary, label, [role='option']) { cursor: pointer; }
-  :focus-visible { outline: 3px solid var(--color-ring); outline-offset: 2px; }
-  :disabled { cursor: not-allowed; }
 }
 
+/* Unlayered, so these hold for every daisyUI component. */
+:where(a[href], button, select, summary, label, [type='checkbox'], [role='option']) { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--color-base-content); outline-offset: 2px; }
+.input::placeholder { color: color-mix(in oklab, var(--color-base-content) 75%, transparent); }
+:disabled { cursor: not-allowed; pointer-events: auto; }
+/* A line in full ink would compete with the content. This one still has 3:1 contrast. */
+.btn-outline { background: var(--color-base-100); border-color: var(--color-neutral); }
+/* daisyUI's own hover matches this page's background, so the button would vanish. */
+.btn-outline:hover:enabled { background: var(--color-base-300); border-color: currentColor; color: var(--color-base-content); }
+/* daisyUI's open list can run past the edge of the window. This keeps it in the room there is; below 10rem, it opens upwards. */
+.select::picker(select) { min-height: min(10rem, 40dvh); max-height: min(24rem, 100% - 1rem); }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { transition: none !important; animation: none !important; }
 }

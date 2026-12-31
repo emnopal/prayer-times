@@ -5,7 +5,6 @@ import { Methods } from './components/Methods.tsx'
 import { Qibla } from './components/Qibla.tsx'
 import { SettingsDialog } from './components/SettingsDialog.tsx'
 import { Today } from './components/Today.tsx'
-import { Button } from './components/ui/button.tsx'
 import { customCity, defaultCity, type City } from './lib/cities.ts'
 import { sunAltitude } from './lib/prayer.ts'
 import { skyColour } from './lib/sky.ts'
@@ -74,7 +73,7 @@ export function App() {
       <main className="mx-auto my-[20vh] grid max-w-lg justify-items-start gap-4 p-4">
         <h1>{t.app.citiesFailed}</h1>
         <p>{t.app.citiesFailedHelp}</p>
-        <Button onClick={() => location.reload()}>{t.app.reload}</Button>
+        <button className="btn btn-primary" onClick={() => location.reload()}>{t.app.reload}</button>
       </main>
     )
   if (!city)
@@ -98,19 +97,19 @@ export function App() {
         <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
           <div className="flex flex-wrap items-baseline gap-x-2.5 leading-tight max-sm:flex-[1_1_min-content]">
             <h1>{city.name}</h1>
-            <p className="text-muted-foreground">{text.area(city)}</p>
+            <p className="text-muted">{text.area(city)}</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" className="max-sm:px-2.5" onClick={() => setOpen('location')}>{t.app.changeLocation}</Button>
-            <Button variant="outline" className="max-sm:px-2.5" onClick={() => setOpen('settings')}>{t.app.settings}</Button>
+            <button className="btn btn-outline max-sm:px-2.5" onClick={() => setOpen('location')}>{t.app.changeLocation}</button>
+            <button className="btn btn-outline max-sm:px-2.5" onClick={() => setOpen('settings')}>{t.app.settings}</button>
           </div>
         </header>
         {/* A line and not a filled block, so the menu doesn't look like the option rows on the pages. */}
-        <nav className="mt-3 flex justify-between gap-1 border-b sm:mt-4 sm:justify-start sm:gap-8" aria-label={t.app.menu}>
+        <nav className="mt-3 flex justify-between gap-1 border-b border-base-300 sm:mt-4 sm:justify-start sm:gap-8" aria-label={t.app.menu}>
           {PAGES.map((p) => (
             <a
               key={p.hash} href={p.hash} aria-current={p.hash === page ? 'page' : undefined}
-              className="-mb-px flex min-h-12 min-w-control items-center justify-center border-b-3 border-transparent pt-0.5 font-display text-base font-medium whitespace-nowrap text-muted-foreground transition-colors hover:border-input hover:text-foreground active:text-foreground aria-[current=page]:border-primary aria-[current=page]:text-foreground max-[359px]:text-sm sm:text-lg"
+              className="-mb-px flex min-h-12 min-w-11 items-center justify-center border-b-3 border-transparent pt-0.5 font-display text-base font-medium whitespace-nowrap text-muted hover:border-neutral hover:text-base-content active:text-base-content aria-[current=page]:border-primary aria-[current=page]:text-base-content max-[359px]:text-sm sm:text-lg"
             >
               {t.pages[p.id]}
             </a>
@@ -124,7 +123,7 @@ export function App() {
           {page === '#methods' && <Methods city={city} calc={calc} hijri={hijri} settings={settings} update={update} />}
         </main>
 
-        <footer className="mt-12 text-sm text-muted-foreground group-has-[[data-fill]]/page:mt-5">
+        <footer className="mt-12 text-sm text-muted group-has-[[data-fill]]/page:mt-5">
           <p>{fill(t.app.footer, { method })}</p>
           <p>{rich(t.app.credits, { source: <bdi dir="ltr">GeoNames, CC BY 4.0</bdi> })}</p>
         </footer>

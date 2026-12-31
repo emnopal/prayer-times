@@ -9,9 +9,7 @@ import type { Settings } from '../settings.ts'
 import { rich, useText } from '../text.tsx'
 import { Status } from './Status.tsx'
 import { useNow } from './Today.tsx'
-import { Segments, TableBox } from './controls.tsx'
-import { Button } from './ui/button.tsx'
-import { Table, TableBody, TableCell, TableHead, TableHeader } from './ui/table.tsx'
+import { Segments, TableBox } from './ui.tsx'
 
 interface Props {
   city: City
@@ -34,49 +32,49 @@ export function Methods({ city, calc, hijri, settings, update }: Props) {
   return (
     <section className="mt-6 flex flex-1 flex-col" aria-label={t.pages.methods}>
       <h2>{fill(t.methods.title, { city: city.name })}</h2>
-      <p className="mt-1.5 mb-4 text-muted-foreground">{t.methods.intro}</p>
+      <p className="mt-1.5 mb-4 text-muted">{t.methods.intro}</p>
       {/* Side by side where there is room, which leaves more height for the table. */}
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5">
         <Segments label={t.today.madhab} options={MADHABS.map((id) => ({ id, label: t.madhabs[id] }))} value={settings.madhab} onChange={(madhab) => update({ madhab })} />
-        <p className="text-muted-foreground">
+        <p className="text-muted">
           {rich(settings.method === 'auto' ? t.methods.automatic : t.methods.usual, {
-            method: <strong className="font-semibold text-foreground">{t.methodNames[usual]}</strong>,
+            method: <strong className="font-semibold text-base-content">{t.methodNames[usual]}</strong>,
           })}
         </p>
       </div>
-      <p className="mt-2.5 mb-3.5 text-muted-foreground">{t.madhabEffects[settings.madhab]}</p>
+      <p className="mt-2.5 mb-3.5 text-muted">{t.madhabEffects[settings.madhab]}</p>
       {/* The scroll padding at the start is the width of the method names, which stay in place. */}
       <TableBox label={t.methods.table} className="scroll-ps-40 sm:scroll-ps-80">
-        <Table>
-          <TableHeader>
+        <table className="table table-pin-rows table-sm whitespace-nowrap [&_tr]:text-sm">
+          <thead className="z-2 text-muted">
             <tr>
-              <TableHead scope="col" className="sticky start-0 bg-card">{t.methods.method}</TableHead>
-              {PRAYERS.map((p) => <TableHead key={p} scope="col">{prayer(p, jdn)}</TableHead>)}
-              <TableHead scope="col">{t.methods.choose}</TableHead>
+              <th scope="col" className="sticky start-0 bg-base-100">{t.methods.method}</th>
+              {PRAYERS.map((p) => <th key={p} scope="col">{prayer(p, jdn)}</th>)}
+              <th scope="col">{t.methods.choose}</th>
             </tr>
-          </TableHeader>
-          <TableBody>
+          </thead>
+          <tbody>
             {METHOD_GROUPS.map((group) => (
               <Fragment key={group}>
-                <tr data-group><TableHead colSpan={8} scope="colgroup" className="pt-6 font-display text-lg font-medium"><span className="sticky start-3">{t.methodGroups[group]}</span></TableHead></tr>
+                <tr data-group><th colSpan={8} scope="colgroup" className="pt-4 font-display text-lg font-medium"><span className="sticky start-3">{t.methodGroups[group]}</span></th></tr>
                 {data.filter((d) => METHODS[d.id].group === group).map((d) => (
-                  <tr key={d.id} aria-current={d.id === active || undefined} className={d.id === active ? 'bg-muted' : undefined}>
-                    <TableHead scope="row" className={`sticky start-0 z-1 max-sm:min-w-38 max-sm:whitespace-normal ${d.id === active ? 'bg-muted' : 'bg-card'}`}>
+                  <tr key={d.id} aria-current={d.id === active || undefined} className={d.id === active ? 'bg-base-300' : undefined}>
+                    <th scope="row" className={`sticky start-0 z-1 max-sm:min-w-38 max-sm:whitespace-normal ${d.id === active ? 'bg-base-300' : 'bg-base-100'}`}>
                       {t.methodNames[d.id]}
-                      <small className="block text-xs font-normal text-muted-foreground">{angles(METHODS[d.id])}</small>
-                    </TableHead>
-                    {PRAYERS.map((p) => <TableCell key={p}>{time(d.times[p], city.zone, settings.hour12)}</TableCell>)}
-                    <TableCell>
+                      <small className="block text-xs font-normal text-muted">{angles(METHODS[d.id])}</small>
+                    </th>
+                    {PRAYERS.map((p) => <td key={p}>{time(d.times[p], city.zone, settings.hour12)}</td>)}
+                    <td>
                       {d.id === active
                         ? t.methods.inUse
-                        : <Button variant="outline" size="sm" aria-label={fill(t.methods.useMethod, { method: t.methodNames[d.id] })} onClick={() => update({ method: d.id === usual ? 'auto' : d.id })}>{t.methods.use}</Button>}
-                    </TableCell>
+                        : <button className="btn btn-outline btn-sm pointer-coarse:min-h-control" aria-label={fill(t.methods.useMethod, { method: t.methodNames[d.id] })} onClick={() => update({ method: d.id === usual ? 'auto' : d.id })}>{t.methods.use}</button>}
+                    </td>
                   </tr>
                 ))}
               </Fragment>
             ))}
-          </TableBody>
-        </Table>
+          </tbody>
+        </table>
       </TableBox>
     </section>
   )

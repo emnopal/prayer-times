@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { nearestCity, type CustomPlace } from '../lib/cities.ts'
 import { useCities } from '../queries.ts'
 import { useText } from '../text.tsx'
-import { Notice } from './controls.tsx'
-import { Button } from './ui/button.tsx'
+import { Notice } from './ui.tsx'
 
 /** Four decimals are about 11 m, as much as the app shows. */
 const round = (degrees: number) => Number(degrees.toFixed(4))
@@ -40,12 +39,12 @@ export function CurrentLocation({ onFound }: { onFound: (p: CustomPlace) => void
   }
 
   return (
-    <div className="mb-6 grid justify-items-start gap-2 border-b pb-6">
+    <div className="mb-6 grid justify-items-start gap-2 border-b border-base-300 pb-6">
       {/* Not disabled while it searches, because that would drop the keyboard focus. */}
-      <Button variant="outline" className="aria-disabled:cursor-progress aria-disabled:opacity-50" aria-disabled={state === 'locating'} onClick={locate}>
+      <button type="button" className="btn btn-outline" aria-disabled={state === 'locating'} onClick={locate}>
         {state === 'locating' ? t.location.locating : t.location.useCurrent}
-      </Button>
-      <p className="text-sm text-muted-foreground">{t.location.currentHint}</p>
+      </button>
+      <p className="text-sm text-muted">{t.location.currentHint}</p>
       {(state === 'denied' || state === 'unavailable') && <Notice alert>{t.location[state]}</Notice>}
     </div>
   )

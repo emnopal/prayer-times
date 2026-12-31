@@ -5,7 +5,7 @@ import { KAABA, compassPoint, distanceKm, qiblaBearing, sunAlongQibla } from '..
 import { localTime, zonedInstant } from '../lib/timezone.ts'
 import { rich, useText } from '../text.tsx'
 import { useNow } from './Today.tsx'
-import { Rows } from './controls.tsx'
+import { Rows } from './ui.tsx'
 
 const R = 150
 const polar = (degrees: number, r: number) => {
@@ -40,31 +40,31 @@ export function Qibla({ city, hour12 }: { city: City; hour12: boolean }) {
         className="w-full max-w-72 justify-self-center sm:max-w-104" viewBox="-190 -190 380 380" role="img"
         aria-label={fill(t.qibla.compass, { degrees: number(bearing, 1), direction: t.compass[compassPoint(bearing)] })}
       >
-        <circle r={R} className="fill-card stroke-input" strokeWidth={2} />
+        <circle r={R} className="fill-base-100 stroke-neutral" strokeWidth={2} />
         {Array.from({ length: 72 }, (_, i) => {
           const [x1, y1] = polar(i * 5, R - (i % 18 === 0 ? 16 : i % 6 === 0 ? 11 : 5))
           const [x2, y2] = polar(i * 5, R)
-          return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} className="stroke-muted-foreground" strokeWidth={1.5} />
+          return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} className="stroke-muted" strokeWidth={1.5} />
         })}
         {(['north', 'east', 'south', 'west'] as const).map((d, i) => {
           const [x, y] = polar(i * 90, R - 32)
           return (
-            <text key={d} x={x} y={y} textAnchor="middle" dominantBaseline="central" className={`text-lg font-semibold ${d === 'north' ? 'fill-event' : 'fill-muted-foreground'}`}>{t.compassLetters[d]}</text>
+            <text key={d} x={x} y={y} textAnchor="middle" dominantBaseline="central" className={`text-lg font-semibold ${d === 'north' ? 'fill-secondary' : 'fill-muted'}`}>{t.compassLetters[d]}</text>
           )
         })}
-        <path d="M0 -112 L13 26 L0 14 L-13 26 Z" className="fill-foreground" transform={`rotate(${bearing})`} />
+        <path d="M0 -112 L13 26 L0 14 L-13 26 Z" className="fill-base-content" transform={`rotate(${bearing})`} />
         <g transform={`translate(${kx} ${ky})`}>
-          <circle r={24} className="fill-background stroke-foreground" strokeWidth={3} />
+          <circle r={24} className="fill-base-200 stroke-base-content" strokeWidth={3} />
           <rect x={-11} y={-11} width={22} height={22} rx={1.5} fill="#14172b" stroke="#d9a441" />
           <path d="M-11 -4.5H11" stroke="#d9a441" strokeWidth={3} />
         </g>
-        {sunUp && <circle cx={sx} cy={sy} r={10} className="fill-sun stroke-[#9a5f12]" strokeWidth={2}><title>{t.qibla.sunNow}</title></circle>}
+        {sunUp && <circle cx={sx} cy={sy} r={10} className="fill-accent stroke-[#9a5f12]" strokeWidth={2}><title>{t.qibla.sunNow}</title></circle>}
       </svg>
 
       <div>
         <p className="text-lg">{fill(t.qibla.face, { city: city.name })}</p>
         <p className="text-6xl leading-none font-medium tracking-tight tabular-nums">{number(bearing, 1)}°</p>
-        <p className="mb-3.5 text-muted-foreground">{fill(t.qibla.clockwise, { direction: t.compass[compassPoint(bearing)] })}</p>
+        <p className="mb-3.5 text-muted">{fill(t.qibla.clockwise, { direction: t.compass[compassPoint(bearing)] })}</p>
         <Rows
           rows={[
             { label: t.qibla.distance, value: fill(t.units.kilometres, { km: number(km, 0, true) }) },
@@ -85,7 +85,7 @@ export function Qibla({ city, hour12 }: { city: City; hour12: boolean }) {
         ) : (
           <p>{t.qibla.noSun}</p>
         )}
-        <p className="mt-2.5 text-sm text-muted-foreground">
+        <p className="mt-2.5 text-sm text-muted">
           {t.qibla.magnetic}
         </p>
       </div>

@@ -45,6 +45,20 @@ test('the six times are on the first screen of a short phone', async ({ page }) 
   await expect(page.getByRole('region', { name: 'Today' }).getByRole('listitem').last()).toBeInViewport({ ratio: 1 })
 })
 
+test('an open select stays on the screen, down to its last option', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 })
+  await open(page)
+  await page.getByRole('button', { name: 'Settings' }).tap()
+  for (const name of ['Calculation method', 'Seasons']) {
+    const select = page.getByRole('combobox', { name })
+    await select.click()
+    await page.keyboard.press('End')
+    await expect(select.getByRole('option').last()).toBeInViewport({ ratio: 1 })
+    await page.keyboard.press('Escape')
+  }
+  await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible()
+})
+
 test('a city can be picked by touch', async ({ page }) => {
   await open(page)
   await page.getByRole('button', { name: 'Change location' }).tap()

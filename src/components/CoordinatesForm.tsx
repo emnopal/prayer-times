@@ -2,9 +2,7 @@ import { useMemo, useState, type ClipboardEvent, type FormEvent } from 'react'
 import { nearestCity, type CustomPlace } from '../lib/cities.ts'
 import { useCities } from '../queries.ts'
 import { plainNumber, useText } from '../text.tsx'
-import { Field, Picker } from './controls.tsx'
-import { Button } from './ui/button.tsx'
-import { Input } from './ui/input.tsx'
+import { Field, SELECT } from './ui.tsx'
 
 const DEFAULT_ELEVATION = 1
 const ZONES = Intl.supportedValuesOf('timeZone')
@@ -87,13 +85,13 @@ export function CoordinatesForm({ initial, onSubmit }: { initial: CustomPlace | 
         )}
       >
         {(ties) => (
-          <Picker {...ties} value={effectiveZone} disabled={!effectiveZone} onChange={setZone}>
+          <select {...ties} className={SELECT} value={effectiveZone} disabled={!effectiveZone} onChange={(e) => setZone(e.target.value)}>
             {!effectiveZone && <option value="">{t.location.coordinatesFirst}</option>}
-            {zones.map((z) => <option key={z} value={z}>{z}</option>)}
-          </Picker>
+            {zones.map((z) => <option key={z}>{z}</option>)}
+          </select>
         )}
       </Field>
-      <div className="grid items-start gap-x-4 gap-y-6 border-t pt-6 sm:grid-cols-2">
+      <div className="grid items-start gap-x-4 gap-y-6 border-t border-base-300 pt-6 sm:grid-cols-2">
         <TextField
           id="place-name" label={t.location.name} placeholder={t.location.defaultName} maxLength={60} value={name} onChange={setName}
           hint={t.location.nameHint}
@@ -104,7 +102,7 @@ export function CoordinatesForm({ initial, onSubmit }: { initial: CustomPlace | 
           error={badElevation && fill(t.location.badElevation, { min: -500, max: 9000 })}
         />
       </div>
-      <Button type="submit">{t.location.submit}</Button>
+      <button className="btn btn-primary" type="submit">{t.location.submit}</button>
     </form>
   )
 }
@@ -127,14 +125,14 @@ interface TextFieldProps {
 function TextField({ id, label, value, placeholder, numeric, onChange, onPaste, hint, error, autoFocus, maxLength }: TextFieldProps) {
   const note = error || hint
   return (
-    <div className="grid gap-2">
+    <div className="grid gap-1.5">
       <label className="font-semibold" htmlFor={id}>{label}</label>
-      <Input
-        id={id} type="text" dir={numeric ? 'ltr' : undefined} className={numeric ? 'rtl:text-right' : undefined} data-autofocus={autoFocus}
+      <input
+        id={id} type="text" dir={numeric ? 'ltr' : undefined} className={`input w-full text-base ${numeric ? 'rtl:text-right' : ''} ${error ? 'border-error' : 'border-neutral'}`} data-autofocus={autoFocus}
         placeholder={placeholder} maxLength={maxLength} value={value} onPaste={onPaste} onChange={(e) => onChange(e.target.value)}
         aria-invalid={Boolean(error)} aria-describedby={note ? `${id}-note` : undefined}
       />
-      {note && <small id={`${id}-note`} className={`text-sm leading-snug ${error ? 'text-destructive' : 'text-muted-foreground'}`} role={error ? 'alert' : undefined}>{note}</small>}
+      {note && <small id={`${id}-note`} className={`text-sm leading-snug ${error ? 'text-error' : 'text-muted'}`} role={error ? 'alert' : undefined}>{note}</small>}
     </div>
   )
 }

@@ -14,8 +14,8 @@ export interface SkyPosition {
 const isUp = (altitude: number) => altitude > horizonAltitude(0)
 
 const DOT = {
-  sun: { up: 'fill-sun stroke-[#9a5f12]', down: 'fill-background stroke-sun-edge' },
-  moon: { up: 'fill-moon-lit stroke-[#7c7650]', down: 'fill-background stroke-moon-edge' },
+  sun: { up: 'fill-accent stroke-[#9a5f12]', down: 'fill-base-200 stroke-sun-edge' },
+  moon: { up: 'fill-moon-lit stroke-[#7c7650]', down: 'fill-base-200 stroke-moon-edge' },
 }
 
 /**
@@ -29,10 +29,10 @@ export function SkyDial({ body, position, size }: { body: 'sun' | 'moon'; positi
   const a = ((position.azimuth - 90) * Math.PI) / 180
   return (
     <svg width={size} height={size} viewBox="-50 -50 100 100" aria-hidden="true">
-      <circle r={34} className="fill-none stroke-muted-foreground" strokeWidth={1.5} />
-      <circle r={17} className="fill-none stroke-border" />
-      <path d="M-34 0H34M0 -34V34" className="fill-none stroke-border" />
-      <text y={-42} className="fill-muted-foreground text-xs font-semibold" textAnchor="middle" dominantBaseline="central">{t.compassLetters.north}</text>
+      <circle r={34} className="fill-none stroke-muted" strokeWidth={1.5} />
+      <circle r={17} className="fill-none stroke-base-300" />
+      <path d="M-34 0H34M0 -34V34" className="fill-none stroke-base-300" />
+      <text y={-42} className="fill-muted text-xs font-semibold" textAnchor="middle" dominantBaseline="central">{t.compassLetters.north}</text>
       <circle cx={Math.cos(a) * r} cy={Math.sin(a) * r} r={7} className={DOT[body][up ? 'up' : 'down']} strokeWidth={2} />
     </svg>
   )
@@ -52,7 +52,7 @@ export function SkyNow({ body, position: { altitude, azimuth, climbing, overhead
   return (
     <p className="mt-2">
       <strong className="font-semibold">{fill(body === 'sun' ? t.sky.sunNow : t.sky.moonNow, { height })}</strong>
-      <span className="block text-sm text-muted-foreground">
+      <span className="block text-sm text-muted">
         {fill(climbing ? t.sky.climbing : t.sky.sinking, { degrees: number(azimuth, 1), direction: t.compass[compassPoint(azimuth)] })}{' '}
         {fill(t.sky.overhead, { point })}
       </span>

@@ -5,9 +5,7 @@ import { rich, useText } from '../text.tsx'
 import { CoordinatesForm } from './CoordinatesForm.tsx'
 import { CurrentLocation } from './CurrentLocation.tsx'
 import { Dialog } from './Dialog.tsx'
-import { Field, Segments } from './controls.tsx'
-import { Button } from './ui/button.tsx'
-import { Input } from './ui/input.tsx'
+import { Field, Segments } from './ui.tsx'
 
 type Mode = 'list' | 'coordinates'
 
@@ -31,7 +29,7 @@ export function LocationDialog({ current, isCustom, customPlace, onPick, onCusto
     <Dialog
       title={t.app.changeLocation} onClose={onClose}
       note={rich(t.location.nowShowing, {
-        city: <strong className="font-semibold text-foreground">{current.name}</strong>, country: country(current),
+        city: <strong className="font-semibold text-base-content">{current.name}</strong>, country: country(current),
       })}
     >
       <CurrentLocation onFound={onCustom} />
@@ -63,8 +61,9 @@ function CityList({ current, onPick, onNoMatch }: { current: City; onPick: (c: C
     <>
       <Field label={t.location.search} hint={fill(t.location.searchHint, { count: number(total, 0, true) })}>
         {(ties) => (
-          <Input
+          <input
             {...ties}
+            className="input w-full border-neutral text-base"
             data-autofocus
             role="combobox"
             aria-expanded="true"
@@ -92,7 +91,7 @@ function CityList({ current, onPick, onNoMatch }: { current: City; onPick: (c: C
             id={`city-${c.id}`}
             role="option"
             aria-selected={i === index}
-            className="flex min-h-14 items-center justify-between gap-4 rounded-md px-3 py-2 leading-snug active:underline aria-selected:bg-primary aria-selected:text-primary-foreground"
+            className="flex min-h-14 items-center justify-between gap-4 rounded-field px-3 py-2 leading-snug active:underline aria-selected:bg-primary aria-selected:text-primary-content"
             onMouseMove={() => i !== index && setActive(i)}
             onClick={() => onPick(c)}
           >
@@ -111,7 +110,7 @@ function CityList({ current, onPick, onNoMatch }: { current: City; onPick: (c: C
               : isError ? t.location.searchFailed
               : fill(t.location.noMatch, { term })}
           </p>
-          {!isPending && <Button variant="outline" onClick={onNoMatch}>{t.location.enterCoordinates}</Button>}
+          {!isPending && <button className="btn btn-outline" onClick={onNoMatch}>{t.location.enterCoordinates}</button>}
         </div>
       )}
     </>

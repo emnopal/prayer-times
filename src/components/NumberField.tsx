@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { plainNumber, useText } from '../text.tsx'
-import { Input } from './ui/input.tsx'
 
 interface Props {
   label: string
@@ -26,10 +25,10 @@ export function NumberField({ label, value, min, max, decimals = 0, onCommit }: 
     setDraft(null)
   }
   return (
-    <label className="grid gap-1.5">
+    <label className="grid gap-1">
       <span>{label}</span>
-      <Input
-        className="rtl:text-right" type="text" dir="ltr" value={draft ?? digits(String(value))}
+      <input
+        className="input w-full border-neutral text-base rtl:text-right" type="text" dir="ltr" value={draft ?? digits(String(value))}
         onChange={(e) => setDraft(e.target.value)}
         onBlur={commit}
         onKeyDown={(e) => {

@@ -1,9 +1,4 @@
-import { useId, type ComponentProps, type ReactNode } from 'react'
-import { cn } from '../lib/utils.ts'
-import { Alert } from './ui/alert.tsx'
-import { Select } from './ui/select.tsx'
-import { Switch } from './ui/switch.tsx'
-import { Toggle } from './ui/toggle.tsx'
+import { useId, type ReactNode } from 'react'
 
 /** A row of buttons where one is chosen. */
 export function Segments<T extends string>({ label, options, value, onChange }: {
@@ -13,13 +8,21 @@ export function Segments<T extends string>({ label, options, value, onChange }: 
   onChange: (id: T) => void
 }) {
   return (
-    <div className="flex w-fit max-w-full flex-wrap gap-0.5 rounded-lg border bg-card p-0.5" role="group" aria-label={label}>
+    <div className="tabs tabs-box w-fit max-w-full gap-0.5 border border-base-300 bg-base-100 p-0.5 shadow-none" role="group" aria-label={label}>
       {options.map((o) => (
-        <Toggle key={o.id} pressed={o.id === value} onClick={() => onChange(o.id)}>{o.label}</Toggle>
+        <button
+          key={o.id} type="button" aria-pressed={o.id === value} onClick={() => onChange(o.id)}
+          // The line has 3:1 contrast, because the tint alone is too faint to see for everyone.
+          className={`tab border px-3 font-medium active:underline ${o.id === value ? 'border-neutral bg-base-300 text-base-content' : 'border-transparent text-muted hover:bg-base-300/50 hover:text-base-content'}`}
+        >
+          {o.label}
+        </button>
       ))}
     </div>
   )
 }
+
+export const SELECT = 'select w-full border-neutral text-base'
 
 /** What a control needs to be tied to its label and hint. */
 interface Ties { id: string; 'aria-describedby'?: string }
@@ -31,23 +34,17 @@ export function Field({ label, hint, children }: { label: string; hint?: ReactNo
     <div className="grid gap-2">
       <label className="font-semibold" htmlFor={id}>{label}</label>
       {children({ id, 'aria-describedby': hint ? `${id}-hint` : undefined })}
-      {hint && <small id={`${id}-hint`} className="text-sm text-muted-foreground">{hint}</small>}
+      {hint && <small id={`${id}-hint`} className="text-sm text-muted">{hint}</small>}
     </div>
   )
 }
-
-/** A select that gives its value with the right type. The children are options. */
-export const Picker = <T extends string>({ value, onChange, ...props }: Omit<ComponentProps<typeof Select>, 'value' | 'onChange'> & {
-  value: T
-  onChange: (value: T) => void
-}) => <Select value={value} onChange={(e) => onChange(e.target.value as T)} {...props} />
 
 /** Segments with a visible label, for settings with only a few options. */
 export const Choice = <T extends string>({ hint, ...props }: Parameters<typeof Segments<T>>[0] & { hint?: string }) => (
   <div className="grid gap-2">
     <span className="font-semibold" aria-hidden="true">{props.label}</span>
     <Segments {...props} />
-    {hint && <small className="text-sm text-muted-foreground">{hint}</small>}
+    {hint && <small className="text-sm text-muted">{hint}</small>}
   </div>
 )
 
@@ -58,10 +55,16 @@ export function Check({ label, hint, checked, onChange }: { label: string; hint:
     <div className="flex min-h-control items-start justify-between gap-4">
       <label className="flex-1 font-semibold" htmlFor={id}>
         <span id={`${id}-label`}>{label}</span>
-        <small id={`${id}-hint`} className="mt-1 block text-sm font-normal text-muted-foreground">{hint}</small>
+        <small id={`${id}-hint`} className="mt-1 block text-sm font-normal text-muted">{hint}</small>
       </label>
       {/* The hint is a description, so it isn't read as part of the name. */}
-      <Switch id={id} checked={checked} onChange={(e) => onChange(e.target.checked)} aria-labelledby={`${id}-label`} aria-describedby={`${id}-hint`} />
+      <input
+        id={id} type="checkbox" className="toggle checked:border-primary checked:bg-primary checked:text-primary-content"
+        // A native checkbox reports its own state; ARIA doesn't allow aria-checked on it.
+        // oxlint-disable-next-line jsx-a11y/role-has-required-aria-props
+        role="switch"
+        checked={checked} onChange={(e) => onChange(e.target.checked)} aria-labelledby={`${id}-label`} aria-describedby={`${id}-hint`}
+      />
     </div>
   )
 }
@@ -69,7 +72,7 @@ export function Check({ label, hint, checked, onChange }: { label: string; hint:
 /** Label and value pairs, one per line. */
 export function Rows({ rows }: { rows: { label: string; value: ReactNode }[] }) {
   return (
-    <dl className="divide-y">
+    <dl className="divide-y divide-base-300">
       {rows.map((r) => (
         <div key={r.label} className="flex justify-between gap-4 py-1">
           <dt>{r.label}</dt>
@@ -84,16 +87,16 @@ export function Rows({ rows }: { rows: { label: string; value: ReactNode }[] }) 
  * A long table that scrolls by itself in the height that is left on the screen. App.tsx looks for
  * data-fill to make the page as tall as the screen, and the section around this must be a flex column.
  */
-export const TableBox = ({ label, className, children }: { label: string; className?: string; children: ReactNode }) => (
+export const TableBox = ({ label, className = '', children }: { label: string; className?: string; children: ReactNode }) => (
   // The inner box is absolute, so the table doesn't stretch the page.
   <div data-fill className="relative min-h-[min(20rem,80dvh)] flex-1">
     {/* The scroll padding keeps a focused button out from under the fixed header. */}
-    <div className={cn('absolute inset-x-0 top-0 max-h-full scroll-pt-12 overflow-auto rounded-xl bg-card focus-visible:-outline-offset-3', className)} tabIndex={0} role="region" aria-label={label}>
+    <div className={`absolute inset-x-0 top-0 max-h-full scroll-pt-12 overflow-auto rounded-box bg-base-100 focus-visible:-outline-offset-3! ${className}`} tabIndex={0} role="region" aria-label={label}>
       {children}
     </div>
   </div>
 )
 
 export const Notice = ({ children, alert }: { children: ReactNode; alert?: boolean }) => (
-  <Alert className="my-3" role={alert ? 'alert' : undefined}>{children}</Alert>
+  <p className="alert alert-warning alert-soft my-3 block px-3 py-2 text-base" role={alert ? 'alert' : undefined}>{children}</p>
 )
