@@ -71,7 +71,7 @@ All the text is in one file for each language. To correct a translation or to ad
 
 ## Use your current location
 
-1. Open **Change location**.
+1. Open **Change location**. On a phone, this is the button with the pin.
 2. Select **Use my current location**.
 3. Let the browser use your location.
 
@@ -84,7 +84,7 @@ city in the list. You can change the elevation and the time zone in **Enter coor
 
 ## Change the settings
 
-Open **Settings** to change the language, the madhab, the calculation method, the dates, the theme or the clock.
+Open **Settings** (on a phone, the button with the sliders) to change the language, the madhab, the calculation method, the dates, the theme or the clock.
 
 If the times are different from the times of your mosque, do these steps:
 

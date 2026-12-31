@@ -23,6 +23,11 @@ const PAGES = [
   // The angle of the sun under the horizon, which is how the methods differ.
   { hash: '#methods', id: 'methods', icon: <><path d="M21.5 5H3L17 20" strokeLinecap="round" strokeLinejoin="round" /><path d="M14.5 5a11.5 11.5 0 0 1-3.6 8.4" /></> },
 ] as const
+/** On phones the two buttons beside the name have only their icon, so that a long name keeps its room. */
+const PIN = <><path d="M12 21.5C7.5 16.8 5 13.2 5 10a7 7 0 0 1 14 0c0 3.2-2.5 6.8-7 11.5Z" strokeLinejoin="round" /><circle cx={12} cy={10} r={2.5} fill="currentColor" stroke="none" /></>
+const SLIDERS = <><path d="M3 7.5H21M3 16.5H21" strokeLinecap="round" /><circle cx={15.5} cy={7.5} r={3} fill="currentColor" stroke="none" /><circle cx={8.5} cy={16.5} r={3} fill="currentColor" stroke="none" /></>
+/** More letters than this get a smaller size, so that all of a long name fits. */
+const LONG_NAME = 18
 const onHash = (notify: () => void) => {
   window.addEventListener('hashchange', notify)
   return () => window.removeEventListener('hashchange', notify)
@@ -100,18 +105,23 @@ export function App() {
     <TextContext value={text}>
       {/* With a TableBox (data-fill) on the page, the table gets the height that is left and the page doesn't scroll. */}
       <div className="group/page mx-auto max-w-[72rem] px-3.5 pt-4 pb-8 bar:pb-24 sm:pt-6 has-[[data-fill]]:flex has-[[data-fill]]:min-h-dvh has-[[data-fill]]:flex-col sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
-          <header className="flex flex-wrap items-center gap-x-6 gap-y-1.5 max-sm:w-full max-sm:justify-between max-sm:gap-x-4">
-            <div className="flex flex-wrap items-baseline gap-x-2.5 leading-tight max-sm:flex-[1_1_min-content]">
-              <h1>{city.name}</h1>
-              <p className="text-muted">{text.area(city)}</p>
+        <div className="grid gap-3 xl:flex xl:items-start xl:gap-6">
+          {/* The name takes the room that is left and wraps in it, so no name can move the buttons or the menu. */}
+          <header className="flex min-w-0 items-start gap-3 sm:gap-4 xl:flex-1">
+            <div className="min-h-15 min-w-0 flex-1 leading-tight">
+              <h1 className={`line-clamp-3 sm:line-clamp-2 ${city.name.length > LONG_NAME ? 'text-xl sm:text-2xl' : ''}`}>{city.name}</h1>
+              <p className="line-clamp-2 text-muted max-sm:text-sm">{text.area(city)}</p>
             </div>
-            <div className="flex flex-wrap gap-2">
-              <button className="btn btn-soft max-sm:px-3" onClick={() => setOpen('location')}>{t.app.changeLocation}</button>
-              <button className="btn btn-soft max-sm:px-3" onClick={() => setOpen('settings')}>{t.app.settings}</button>
+            <div className="flex flex-none gap-2">
+              {([['location', t.app.changeLocation, PIN], ['settings', t.app.settings, SLIDERS]] as const).map(([id, label, icon]) => (
+                <button key={id} className="btn btn-soft max-sm:btn-square" onClick={() => setOpen(id)}>
+                  <svg className="size-5 sm:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">{icon}</svg>
+                  <span className="max-sm:sr-only">{label}</span>
+                </button>
+              ))}
             </div>
           </header>
-          <nav className="flex gap-1 max-sm:w-full bar:fixed bar:inset-x-0 bar:bottom-0 bar:z-10 bar:gap-0 bar:border-t bar:border-base-300 bar:bg-base-100 bar:px-1 bar:pb-[env(safe-area-inset-bottom)]" aria-label={t.app.menu}>
+          <nav className="flex gap-1 bar:fixed bar:inset-x-0 bar:bottom-0 bar:z-10 bar:gap-0 bar:border-t bar:border-base-300 bar:bg-base-100 bar:px-1 bar:pb-[env(safe-area-inset-bottom)]" aria-label={t.app.menu}>
             {PAGES.map((p) => (
               <a
                 key={p.hash} href={p.hash} aria-current={p.hash === page ? 'page' : undefined}
@@ -133,7 +143,7 @@ export function App() {
           {page === '#methods' && <Methods city={city} calc={calc} hijri={hijri} settings={settings} update={update} />}
         </main>
 
-        <footer className="mt-12 text-sm text-muted group-has-[[data-fill]]/page:mt-5 sm:px-8 sm:group-has-[[data-fill]]/page:px-5">
+        <footer className="mt-12 text-sm text-pretty text-muted group-has-[[data-fill]]/page:mt-5 sm:px-8 sm:group-has-[[data-fill]]/page:px-5">
           <p>{fill(t.app.footer, { method })}</p>
           <p>{rich(t.app.credits, { source: <bdi dir="ltr">GeoNames, CC BY 4.0</bdi> })}</p>
         </footer>

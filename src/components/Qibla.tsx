@@ -36,7 +36,7 @@ export function Qibla({ city, hour12 }: { city: City; hour12: boolean }) {
 
   return (
     <section aria-label={t.pages.qibla}>
-      <SkyPanel altitude={sunAltitude(now, lat, lon)} className="mt-4 grid items-center gap-x-8 gap-y-2 p-4 sm:mt-6 sm:p-8 md:grid-cols-2">
+      <SkyPanel altitude={sunAltitude(now, lat, lon)} className="mt-4 grid grid-cols-1 items-center gap-x-8 gap-y-2 p-4 sm:mt-6 sm:p-8 md:grid-cols-2">
         <div>
           <p className="text-lg font-medium sm:text-2xl">{fill(t.qibla.face, { city: city.name })}</p>
           <p className="text-[clamp(3.25rem,17vw,4.5rem)] leading-none font-medium tracking-tighter tabular-nums lg:text-8xl">{number(bearing, 1)}°</p>
