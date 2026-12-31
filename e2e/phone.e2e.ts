@@ -92,3 +92,26 @@ test('the menu is a bar at the bottom that never covers what has focus', async (
   await page.evaluate(() => window.scrollTo(0, 0))
   expect(await top()).toBeLessThan(200)
 })
+
+test('the first choice in the location window is in view, and no keyboard covers the list', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await open(page)
+  await page.getByRole('button', { name: 'Change location' }).tap()
+  await expect(page.getByRole('button', { name: 'Use my current location' })).toBeInViewport({ ratio: 1 })
+  // Focus in a field opens the keyboard.
+  await expect(page.getByRole('combobox', { name: /^City/ })).not.toBeFocused()
+})
+
+test('settings have room to scroll on a phone on its side', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 })
+  await open(page)
+  await page.getByRole('button', { name: 'Settings' }).tap()
+  await expect(page.getByRole('combobox', { name: 'Language' })).toBeInViewport({ ratio: 1 })
+  await expect(page.getByRole('button', { name: 'AMOLED' })).toBeInViewport({ ratio: 1 })
+})
+
+test('a method can be picked without a scroll to the side', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 })
+  await open(page, 'methods')
+  await expect(page.getByRole('button', { name: /^Use JAKIM/ })).toBeInViewport({ ratio: 1 })
+})

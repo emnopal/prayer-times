@@ -51,12 +51,16 @@ export const useCities = () => useList(true)
  */
 export const useSpellings = shared<City[], City[]>(loadSpellings)
 
-/** Finds cities by name at once, and by their other spellings when those have loaded. */
-export function useCitySearch(term: string, { country }: Text) {
+/** Finds cities by name at once, and by their other spellings when those have loaded. Without a term, the largest of a country. */
+export function useCitySearch(term: string, countryCode: string, { country }: Text) {
   const { data: cities } = useCities()
   const { data: spelled, isError = false } = useSpellings(cities)
   const list = spelled ?? cities
-  const data = useMemo(() => (list ? searchCities(list, term, undefined, country) : []), [list, term, country])
+  const data = useMemo(() => {
+    if (!list) return []
+    // By its code: a search for "India" also finds Indianapolis.
+    return term ? searchCities(list, term, undefined, country) : searchCities(list.filter((c) => c.countryCode === countryCode), '')
+  }, [list, term, countryCode, country])
   return { data, isPending: !spelled && !isError, isError }
 }
 

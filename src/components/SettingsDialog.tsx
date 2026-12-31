@@ -37,7 +37,7 @@ export function SettingsDialog({ settings: s, update, city, onClose }: Props) {
   const [startOpen] = useState(!s.useElevation || s.highLatitude !== DEFAULTS.highLatitude || Object.values(s.adjust).some(Boolean))
   return (
     <Dialog title={t.app.settings} note={say.savedNote} onClose={onClose} footer={<Preview settings={s} city={city} />}>
-      <div className="grid gap-8">
+      <div className="grid grid-cols-1 gap-8">
         <Group title={say.display}>
           <Field label={text.language === 'en' ? say.language : `${say.language} (Language)`}>
             {(ties) => (
@@ -178,9 +178,9 @@ export function SettingsDialog({ settings: s, update, city, onClose }: Props) {
 /** The heading sits beside its settings where there is room, so the groups can be scanned. */
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="grid gap-x-6 gap-y-4 border-base-300 not-first:border-t not-first:pt-8 sm:grid-cols-[8.5rem_minmax(0,1fr)]">
+    <section className="grid grid-cols-1 gap-x-6 gap-y-4 border-base-300 not-first:border-t not-first:pt-8 sm:grid-cols-[8.5rem_minmax(0,1fr)]">
       <h3>{title}</h3>
-      <div className="grid gap-6">{children}</div>
+      <div className="grid grid-cols-1 gap-6">{children}</div>
     </section>
   )
 }
@@ -193,7 +193,7 @@ function Preview({ settings, city }: { settings: Settings; city: City }) {
   const { data } = usePrayerDays(city, [jdn], calcOptions(settings, city.countryCode), hijri)
   return (
     <>
-      <p className="mb-1.5 text-sm text-muted">{fill(t.settings.preview, { city: city.name })}</p>
+      <p className="mb-1.5 line-clamp-2 text-sm text-muted short:sr-only">{fill(t.settings.preview, { city: city.name })}</p>
       <dl className="flex justify-between gap-2">
         {PRAYERS.map((p) => (
           <div key={p}>

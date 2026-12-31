@@ -23,6 +23,17 @@ describe('find a city', () => {
     expect(await screen.findByText('Diyanet, Türkiye')).toBeTruthy()
   })
 
+  test('the first list has only cities of your country, not cities with its name in theirs', async () => {
+    // Chennai. A search for "India" finds Indianapolis first.
+    const user = await renderApp({ settings: { cityId: 1264527 } })
+    await user.click(screen.getByRole('button', { name: 'Change location' }))
+    const dialog = within(await screen.findByRole('dialog', { name: 'Change location' }))
+    await dialog.findByRole('heading', { name: 'Cities in India' })
+    const options = dialog.getAllByRole('option').map((o) => o.textContent!)
+    expect(options).toHaveLength(40)
+    expect(options.filter((o) => !/India(Now showing)?$/.test(o))).toEqual([])
+  })
+
   test('arrow keys and Enter pick a city', async () => {
     const { user, dialog } = await openLocation()
     await user.type(dialog.getByRole('combobox'), 'paris')

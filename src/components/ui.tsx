@@ -32,7 +32,7 @@ interface Ties { id: string; 'aria-describedby'?: string }
 export function Field({ label, hint, children }: { label: string; hint?: ReactNode; children: (ties: Ties) => ReactNode }) {
   const id = useId()
   return (
-    <div className="grid gap-2">
+    <div className="grid grid-cols-1 gap-2">
       <label className="font-semibold" htmlFor={id}>{label}</label>
       {children({ id, 'aria-describedby': hint ? `${id}-hint` : undefined })}
       {hint && <small id={`${id}-hint`} className="text-sm text-muted">{hint}</small>}
@@ -42,7 +42,7 @@ export function Field({ label, hint, children }: { label: string; hint?: ReactNo
 
 /** Segments with a visible label, for settings with only a few options. */
 export const Choice = <T extends string>({ hint, ...props }: Parameters<typeof Segments<T>>[0] & { hint?: string }) => (
-  <div className="grid gap-2">
+  <div className="grid grid-cols-1 gap-2">
     <span className="font-semibold" aria-hidden="true">{props.label}</span>
     <Segments {...props} />
     {hint && <small className="text-sm text-muted">{hint}</small>}
@@ -54,7 +54,7 @@ export function Check({ label, hint, checked, onChange }: { label: string; hint:
   const id = useId()
   return (
     <div className="flex min-h-control items-start justify-between gap-4">
-      <label className="flex-1 font-semibold" htmlFor={id}>
+      <label className="min-w-0 flex-1 font-semibold" htmlFor={id}>
         <span id={`${id}-label`}>{label}</span>
         <small id={`${id}-hint`} className="mt-1 block text-sm font-normal text-muted">{hint}</small>
       </label>

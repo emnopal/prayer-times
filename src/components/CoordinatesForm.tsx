@@ -4,6 +4,8 @@ import { useCities } from '../hooks.ts'
 import { plainNumber, useText } from '../text.tsx'
 import { Field, SELECT } from './ui.tsx'
 
+/** The button that sends the form is in the footer of the dialog, where it is always in view. */
+export const COORDINATES_FORM = 'coordinates-form'
 const DEFAULT_ELEVATION = 1
 const ZONES = Intl.supportedValuesOf('timeZone')
 
@@ -35,10 +37,15 @@ export function CoordinatesForm({ initial, onSubmit }: { initial: CustomPlace | 
   const effectiveZone = zone ?? nearest?.city.zone ?? ''
   const zones = effectiveZone && !ZONES.includes(effectiveZone) ? [effectiveZone, ...ZONES] : ZONES
 
-  function submit(e: FormEvent) {
+  function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setSubmitted(true)
-    if (lat === undefined || lon === undefined || elevation === undefined || !effectiveZone) return
+    if (lat === undefined || lon === undefined || elevation === undefined || !effectiveZone) {
+      // The wrong field can be out of view, and is only marked after the next render.
+      const form = e.currentTarget
+      requestAnimationFrame(() => form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus())
+      return
+    }
     onSubmit({ name: name.trim() || t.location.defaultName, lat, lon, elevation, zone: effectiveZone })
   }
   /** Lets "-6.2088, 106.8456", as copied from a map, fill both fields. */
@@ -61,7 +68,7 @@ export function CoordinatesForm({ initial, onSubmit }: { initial: CustomPlace | 
   const badElevation = wrong(elevation, elevationText)
 
   return (
-    <form className="grid gap-6" onSubmit={submit} noValidate>
+    <form id={COORDINATES_FORM} className="grid grid-cols-1 gap-6" onSubmit={submit} noValidate>
       <p>{t.location.copyHint}</p>
       <div className="grid grid-cols-2 items-start gap-4">
         <TextField
@@ -102,7 +109,6 @@ export function CoordinatesForm({ initial, onSubmit }: { initial: CustomPlace | 
           error={badElevation && fill(t.location.badElevation, { min: -500, max: 9000 })}
         />
       </div>
-      <button className="btn btn-primary" type="submit">{t.location.submit}</button>
     </form>
   )
 }
