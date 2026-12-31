@@ -148,7 +148,13 @@ export function Today({ city, calc, method, hijri, hour12, atMaghrib, seasons }:
         </Notice>
       )}
 
-      <div className="mt-6 grid gap-4 md:grid-cols-2">
+      <dl className="mt-4 flex flex-wrap justify-between gap-x-8 gap-y-4 sm:px-8">
+        {facts.map(([label, value]) => (
+          <div key={label}><dt className="text-sm">{label}</dt><dd>{value}</dd></div>
+        ))}
+      </dl>
+
+      <div className="mt-8 grid gap-4 md:grid-cols-2">
         <div className="grid grid-cols-[5.25rem_minmax(0,1fr)] items-start gap-x-4 rounded-box bg-base-100 p-4 sm:gap-x-6 sm:p-8">
           <SkyDial body="sun" position={sun} size={84} />
           <div>
@@ -175,12 +181,6 @@ export function Today({ city, calc, method, hijri, hour12, atMaghrib, seasons }:
           </div>
         </div>
       </div>
-
-      <dl className="mt-8 flex flex-wrap justify-between gap-x-8 gap-y-4 sm:px-8">
-        {facts.map(([label, value]) => (
-          <div key={label}><dt className="text-sm">{label}</dt><dd>{value}</dd></div>
-        ))}
-      </dl>
     </section>
   )
 }

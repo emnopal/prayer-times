@@ -153,14 +153,15 @@ export function CalendarSection({ city, calc, hijri, hour12, atMaghrib, seasons 
       {view === 'month' ? (
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_19rem]">
           {/* Below 360px, seven 44px days only fit edge to edge. */}
-          <div className="rounded-box bg-base-100 max-sm:pt-3 max-sm:pb-2 max-[359px]:-mx-3.5 max-[359px]:rounded-none sm:p-4">
-            <div className="grid grid-cols-7 pb-2 text-sm text-muted" aria-hidden="true">
+          <div className="overflow-hidden rounded-field bg-base-100 max-[359px]:-mx-3.5 max-[359px]:rounded-none">
+            <div className="grid grid-cols-7 py-2 text-sm text-muted" aria-hidden="true">
               {t.weekdaysShort.map((w) => <span key={w} className="overflow-hidden ps-1.5 max-sm:text-xs sm:ps-2.5">{w}</span>)}
             </div>
             {/* The arrow keys arrive here from the day buttons inside. */}
             {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions */}
-            <div className="grid grid-cols-7" onKeyDown={onGridKey}>
-              {days.map((jdn, i) => {
+            <div className="-ms-px grid grid-cols-7" onKeyDown={onGridKey}>
+              {blanks(weekdayOf(days[0]!))}
+              {days.map((jdn) => {
                 const eventId = islamicEvent(fromJdn('hijri', jdn, hijri))
                 const event = eventId && t.events[eventId]
                 const moon = moonOn(jdn)
@@ -169,8 +170,7 @@ export function CalendarSection({ city, calc, hijri, hour12, atMaghrib, seasons 
                 return (
                   <button
                     key={jdn} id={`day-${jdn}`}
-                    className={`relative flex min-h-13 flex-col items-start overflow-hidden rounded-field px-1.5 py-1 text-start tabular-nums ring-base-content ring-inset hover:bg-base-300 focus-visible:-outline-offset-3! active:ring-1 aria-pressed:ring-2 sm:min-h-20 lg:min-h-24 sm:px-2.5 sm:py-2 ${event ? 'bg-secondary/10' : ''}`}
-                    style={i === 0 ? { gridColumnStart: weekdayOf(jdn) + 1 } : undefined}
+                    className={`relative flex min-h-13 flex-col items-start overflow-hidden border-s border-t border-base-content/20 px-1.5 py-1 text-start tabular-nums ring-base-content ring-inset hover:bg-base-300 focus-visible:-outline-offset-3! active:ring-1 aria-pressed:ring-2 sm:min-h-20 lg:min-h-24 sm:px-2.5 sm:py-2 ${event ? 'bg-secondary/10' : ''}`}
                     tabIndex={jdn === selected ? 0 : -1}
                     aria-pressed={jdn === selected}
                     aria-current={isToday ? 'date' : undefined}
@@ -193,11 +193,12 @@ export function CalendarSection({ city, calc, hijri, hour12, atMaghrib, seasons 
                   </button>
                 )
               })}
+              {blanks(6 - weekdayOf(days.at(-1)!))}
             </div>
-            <p className="mt-1.5 px-3.5 text-sm text-muted sm:hidden">{fill(t.calendar.smallNumbers, { calendar: t.calendar[others[0]!] })}</p>
+            <p className="border-t border-base-content/20 px-3.5 py-2 text-sm text-muted sm:hidden">{fill(t.calendar.smallNumbers, { calendar: t.calendar[others[0]!] })}</p>
           </div>
 
-          <aside className="rounded-box bg-base-100 p-4 sm:p-6" aria-live="polite">
+          <aside className="rounded-field bg-base-100 p-4 sm:p-6" aria-live="polite">
             <h3 className="mb-1.5">{selected === civilToday ? fill(t.calendar.dayToday, { day: text.weekday(selected) }) : text.weekday(selected)}</h3>
             {selected > civilToday && selected === todayJdn && <p className="text-sm text-muted">{t.calendar.hijriBegan}</p>}
             <Rows
@@ -264,6 +265,10 @@ export function CalendarSection({ city, calc, hijri, hour12, atMaghrib, seasons 
     </section>
   )
 }
+
+/** Days of the week before or after the month, so the lines of the grid go on. */
+const blanks = (count: number) =>
+  Array.from({ length: count }, (_, i) => <span key={`blank-${i}`} className="border-s border-t border-base-content/20" aria-hidden="true" />)
 
 function MoonCell({ moon, south }: { moon: ReturnType<typeof moonOfDay>; south: boolean }) {
   const { t, moon: phaseName } = useText()

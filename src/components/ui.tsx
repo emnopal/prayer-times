@@ -102,7 +102,7 @@ export const TableBox = ({ label, className = '', children }: { label: string; c
   // The inner box is absolute, so the table doesn't stretch the page.
   <div data-fill className="relative min-h-[min(20rem,80dvh)] flex-1">
     {/* The scroll padding keeps a focused button out from under the fixed header. */}
-    <div className={`absolute inset-x-0 top-0 max-h-full scroll-pt-12 overflow-auto rounded-box bg-base-100 sm:[&_:is(td,th):first-child]:ps-5 focus-visible:-outline-offset-3! ${className}`} tabIndex={0} role="region" aria-label={label}>
+    <div className={`absolute inset-x-0 top-0 max-h-full scroll-pt-12 overflow-auto rounded-field bg-base-100 sm:[&_:is(td,th):first-child]:ps-5 focus-visible:-outline-offset-3! ${className}`} tabIndex={0} role="region" aria-label={label}>
       {children}
     </div>
   </div>
