@@ -47,8 +47,9 @@ export function Methods({ city, calc, hijri, settings, update }: Props) {
           <thead className="z-2 text-muted">
             <tr>
               <th scope="col" className="sticky start-0 bg-base-100">{t.methods.method}</th>
-              {PRAYERS.map((p) => <th key={p} scope="col">{prayer(p, jdn)}</th>)}
+              {/* Beside the name, because the end of the row is out of view on a phone. */}
               <th scope="col">{t.methods.choose}</th>
+              {PRAYERS.map((p) => <th key={p} scope="col">{prayer(p, jdn)}</th>)}
             </tr>
           </thead>
           <tbody>
@@ -61,12 +62,12 @@ export function Methods({ city, calc, hijri, settings, update }: Props) {
                       {t.methodNames[d.id]}
                       <small className="block text-xs font-normal text-muted">{angles(METHODS[d.id])}</small>
                     </th>
-                    {PRAYERS.map((p) => <td key={p}>{time(d.times[p], city.zone, settings.hour12)}</td>)}
                     <td>
                       {d.id === active
                         ? t.methods.inUse
                         : <button className="btn btn-soft btn-sm pointer-coarse:min-h-control" aria-label={fill(t.methods.useMethod, { method: t.methodNames[d.id] })} onClick={() => update({ method: d.id === usual ? 'auto' : d.id })}>{t.methods.use}</button>}
                     </td>
+                    {PRAYERS.map((p) => <td key={p}>{time(d.times[p], city.zone, settings.hour12)}</td>)}
                   </tr>
                 ))}
               </Fragment>

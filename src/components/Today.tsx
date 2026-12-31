@@ -148,7 +148,7 @@ export function Today({ city, calc, method, hijri, hour12, atMaghrib, seasons }:
         </Notice>
       )}
 
-      <dl className="mt-4 flex flex-wrap justify-between gap-x-8 gap-y-4 sm:px-8">
+      <dl className="mt-4 grid grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-3 sm:px-8 lg:flex lg:justify-between">
         {facts.map(([label, value]) => (
           <div key={label}><dt className="text-sm">{label}</dt><dd>{value}</dd></div>
         ))}

@@ -44,10 +44,10 @@ export function SkyNow({ body, position: { altitude, azimuth, climbing, overhead
   const height = up && altitude < 0
     ? t.sky.onHorizon
     : fill(up ? t.sky.above : t.sky.below, { degrees: number(Math.abs(altitude), 1) })
-  /** e.g. "23.4° S, 68.1° E" */
+  /** e.g. "23.4° S, 68.1° E", with no line break before the letter. */
   const point = [
-    `${number(Math.abs(overhead.lat), 1)}° ${overhead.lat < 0 ? t.compassLetters.south : t.compassLetters.north}`,
-    `${number(Math.abs(overhead.lon), 1)}° ${overhead.lon < 0 ? t.compassLetters.west : t.compassLetters.east}`,
+    `${number(Math.abs(overhead.lat), 1)}°\u00a0${overhead.lat < 0 ? t.compassLetters.south : t.compassLetters.north}`,
+    `${number(Math.abs(overhead.lon), 1)}°\u00a0${overhead.lon < 0 ? t.compassLetters.west : t.compassLetters.east}`,
   ].join(t.app.separator)
   return (
     <p className="mt-2">
